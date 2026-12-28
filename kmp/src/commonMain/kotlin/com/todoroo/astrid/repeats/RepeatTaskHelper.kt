@@ -24,6 +24,10 @@ import org.tasks.repeats.Recur
 import org.tasks.repeats.Until
 import org.tasks.repeats.nextOccurrence
 import org.tasks.repeats.toDateTime
+import org.tasks.time.CalendarConverter
+import org.tasks.time.CalendarDate
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTime
 import org.tasks.time.ONE_HOUR
 import org.tasks.time.ONE_MINUTE
@@ -155,7 +159,17 @@ class RepeatTaskHelper @Inject constructor(
                 rrule.frequency == Frequency.WEEKLY && rrule.byDay.isNotEmpty() && repeatAfterCompletion ->
                     handleWeeklyRepeatAfterComplete(rrule, original, task.hasDueTime())
                 rrule.frequency == Frequency.MONTHLY && rrule.byDay.isEmpty() ->
-                    handleMonthlyRepeat(original, task.hasDueTime(), rrule)
+                    if (CalendarSystemProvider.current != CalendarSystem.GREGORIAN &&
+                        rrule.byMonth.isEmpty()
+                    ) {
+                        handleCalendarMonthlyRepeat(original, task.hasDueTime(), rrule)
+                    } else {
+                        handleMonthlyRepeat(original, task.hasDueTime(), rrule)
+                    }
+                rrule.frequency == Frequency.YEARLY &&
+                    CalendarSystemProvider.current != CalendarSystem.GREGORIAN &&
+                    rrule.byMonth.isEmpty() && rrule.byDay.isEmpty() && rrule.byMonthDay.isEmpty() ->
+                    handleCalendarYearlyRepeat(original, task.hasDueTime(), rrule)
                 else ->
                     invokeRecurrence(rrule, original, task.hasDueTime())
             }
@@ -177,6 +191,82 @@ class RepeatTaskHelper @Inject constructor(
                 createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, time)
             } else {
                 createDueDate(Task.URGENCY_SPECIFIC_DAY, time)
+            }
+        }
+
+        private fun handleCalendarMonthlyRepeat(
+            original: DateTime,
+            hasDueTime: Boolean,
+            recur: Recur,
+        ): Long {
+            val system = CalendarSystemProvider.current
+            val source = CalendarConverter.fromGregorian(
+                CalendarDate(original.year, original.monthOfYear, original.dayOfMonth),
+                system,
+            )
+            val monthDays = recur.byMonthDay
+            val anchor = when {
+                monthDays.isEmpty() -> source.day
+                monthDays.size == 1 && monthDays[0] > 0 -> monthDays[0]
+                else -> return invokeRecurrence(recur, original, hasDueTime)
+            }
+            val interval = (recur.interval ?: 1).coerceAtLeast(1)
+            val targetMonth = CalendarConverter.plusMonths(
+                CalendarDate(source.year, source.month, 1),
+                interval,
+                system,
+            )
+            val target = CalendarDate(
+                targetMonth.year,
+                targetMonth.month,
+                anchor.coerceAtMost(
+                    CalendarConverter.daysInMonth(targetMonth.year, targetMonth.month, system)
+                ),
+            )
+            val gregorian = CalendarConverter.toGregorian(target, system)
+            val next = DateTime(
+                gregorian.year,
+                gregorian.month,
+                gregorian.day,
+                timeZone = original.timeZone,
+            ).withMillisOfDay(original.millisOfDay)
+            val until = recur.until?.let { it.toDateTime().endOfDay().millis }
+            if (until != null && next.millis > until) return -1
+            return if (hasDueTime) {
+                createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, next.millis)
+            } else {
+                createDueDate(Task.URGENCY_SPECIFIC_DAY, next.millis)
+            }
+        }
+
+        private fun handleCalendarYearlyRepeat(
+            original: DateTime,
+            hasDueTime: Boolean,
+            recur: Recur,
+        ): Long {
+            val system = CalendarSystemProvider.current
+            val source = CalendarConverter.fromGregorian(
+                CalendarDate(original.year, original.monthOfYear, original.dayOfMonth),
+                system,
+            )
+            val target = CalendarConverter.plusYears(
+                source,
+                (recur.interval ?: 1).coerceAtLeast(1),
+                system,
+            )
+            val gregorian = CalendarConverter.toGregorian(target, system)
+            val next = DateTime(
+                gregorian.year,
+                gregorian.month,
+                gregorian.day,
+                timeZone = original.timeZone,
+            ).withMillisOfDay(original.millisOfDay)
+            val until = recur.until?.let { it.toDateTime().endOfDay().millis }
+            if (until != null && next.millis > until) return -1
+            return if (hasDueTime) {
+                createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, next.millis)
+            } else {
+                createDueDate(Task.URGENCY_SPECIFIC_DAY, next.millis)
             }
         }
 
