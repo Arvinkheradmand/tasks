@@ -105,6 +105,58 @@ class CalendarConverterTest {
     }
 
     @Test
+    fun roundTripsEverySupportedPersianYearBoundary() {
+        for (year in CalendarConverter.MIN_PERSIAN_YEAR..CalendarConverter.MAX_PERSIAN_YEAR) {
+            val first = CalendarDate(year, 1, 1)
+            val last = CalendarDate(
+                year,
+                12,
+                CalendarConverter.daysInMonth(year, 12, CalendarSystem.PERSIAN),
+            )
+            assertEquals(
+                first,
+                CalendarConverter.fromGregorian(
+                    CalendarConverter.toGregorian(first, CalendarSystem.PERSIAN),
+                    CalendarSystem.PERSIAN,
+                ),
+            )
+            assertEquals(
+                last,
+                CalendarConverter.fromGregorian(
+                    CalendarConverter.toGregorian(last, CalendarSystem.PERSIAN),
+                    CalendarSystem.PERSIAN,
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun roundTripsEverySupportedTabularHijriYearBoundary() {
+        for (year in CalendarConverter.MIN_ISLAMIC_CIVIL_YEAR..CalendarConverter.MAX_ISLAMIC_CIVIL_YEAR) {
+            val first = CalendarDate(year, 1, 1)
+            val last = CalendarDate(
+                year,
+                12,
+                CalendarConverter.daysInMonth(year, 12, CalendarSystem.ISLAMIC_CIVIL),
+            )
+            assertEquals(
+                first,
+                CalendarConverter.fromGregorian(
+                    CalendarConverter.toGregorian(first, CalendarSystem.ISLAMIC_CIVIL),
+                    CalendarSystem.ISLAMIC_CIVIL,
+                ),
+            )
+            assertEquals(
+                last,
+                CalendarConverter.fromGregorian(
+                    CalendarConverter.toGregorian(last, CalendarSystem.ISLAMIC_CIVIL),
+                    CalendarSystem.ISLAMIC_CIVIL,
+                ),
+            )
+        }
+    }
+
+    @Test
     fun roundTripsEveryDayAcrossMultiplePersianCycles() {
         var date = CalendarDate(2000, 1, 1)
         val end = CalendarDate(2050, 12, 31)
