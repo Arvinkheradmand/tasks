@@ -125,7 +125,11 @@
     <string name="EPr_show_task_edit_comments">نمایش نظرات در ویرایش وظیفه</string>
     <string name="EPr_reset_preferences_warning">ترجیحات به مقادیر پیشفرض برخواهند گشت</string>
     <string name="sort_list">براساس لیست</string>
-    <string name="always_display_full_date">نمایش تاریخ کامل</string>
+    <string name="calendar_system">نوع تقویم</string>
+  <string name="calendar_gregorian">میلادی</string>
+  <string name="calendar_persian">هجری شمسی</string>
+  <string name="calendar_hijri">هجری قمری (محاسباتی)</string>
+  <string name="always_display_full_date">نمایش تاریخ کامل</string>
     <string name="SSD_sort_start">براساس زمان شروع</string>
     <string name="sort_created">براساس زمان ساخت</string>
     <string name="EPr_reset_preferences">بازنشانی ترجیحات</string>
