@@ -18,6 +18,9 @@ import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.filters.MyTasksFilter
 import org.tasks.preferences.AppPreferences
 import org.tasks.preferences.LookAndFeelSettings
+import org.tasks.preferences.TasksPreferences
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.themes.BaseTheme
 
 open class LookAndFeelViewModel(
@@ -26,9 +29,13 @@ open class LookAndFeelViewModel(
     private val refreshBroadcaster: RefreshBroadcaster,
     persistenceScope: CoroutineScope,
     private val filterCodec: FilterPreferenceCodec,
+    private val tasksPreferences: TasksPreferences,
 ) : ViewModel() {
 
     var settings by mutableStateOf(LookAndFeelSettings())
+        private set
+
+    var calendarSystem by mutableStateOf(CalendarSystem.GREGORIAN)
         private set
 
     var loaded by mutableStateOf(false)
@@ -81,6 +88,7 @@ open class LookAndFeelViewModel(
     private suspend fun reload() {
         val loadedSettings = appPreferences.lookAndFeelSettings()
         settings = loadedSettings
+        calendarSystem = tasksPreferences.calendarSystem()
         defaultFilter = filterCodec.decode(
             loadedSettings.defaultOpenFilter,
             default = MyTasksFilter.create(),
@@ -135,6 +143,11 @@ open class LookAndFeelViewModel(
         settings = settings.copy(defaultOpenFilter = encoded)
         defaultFilter = filter
         persist { appPreferences.setDefaultOpenFilter(encoded) }
+    }
+
+    fun setCalendarSystem(system: CalendarSystem) {
+        calendarSystem = system
+        persist { tasksPreferences.setCalendarSystem(system) }
     }
 
     open fun setLanguage(languageTag: String?) {
