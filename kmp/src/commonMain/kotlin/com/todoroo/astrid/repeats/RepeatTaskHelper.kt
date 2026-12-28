@@ -209,76 +209,184 @@ class RepeatTaskHelper @Inject constructor(
             original: DateTime,
             hasDueTime: Boolean,
             recur: Recur,
-        ): Long {
-            val system = CalendarSystemProvider.current
-            val source = CalendarConverter.fromGregorian(
-                CalendarDate(original.year, original.monthOfYear, original.dayOfMonth),
-                system,
-            )
-            val monthDays = recur.byMonthDay
-            val anchor = when {
-                monthDays.isEmpty() -> source.day
-                monthDays.size == 1 && monthDays[0] > 0 -> monthDays[0]
-                else -> return invokeRecurrence(recur, original, hasDueTime)
-            }
-            val interval = (recur.interval ?: 1).coerceAtLeast(1)
-            val targetMonth = CalendarConverter.plusMonths(
-                CalendarDate(source.year, source.month, 1),
-                interval,
-                system,
-            )
-            val target = CalendarDate(
-                targetMonth.year,
-                targetMonth.month,
-                anchor.coerceAtMost(
-                    CalendarConverter.daysInMonth(targetMonth.year, targetMonth.month, system)
-                ),
-            )
-            val gregorian = CalendarConverter.toGregorian(target, system)
-            val next = DateTime(
-                gregorian.year,
-                gregorian.month,
-                gregorian.day,
-                timeZone = original.timeZone,
-            ).withMillisOfDay(original.millisOfDay)
-            val until = recurrenceUntilMillis(recur.until)
-            if (until != null && next.millis > until) return -1
-            return if (hasDueTime) {
-                createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, next.millis)
-            } else {
-                createDueDate(Task.URGENCY_SPECIFIC_DAY, next.millis)
-            }
-        }
+        ): Long = nextCalendarOccurrence(original, hasDueTime, recur, yearly = false)
 
         private fun handleCalendarYearlyRepeat(
             original: DateTime,
             hasDueTime: Boolean,
             recur: Recur,
+        ): Long = nextCalendarOccurrence(original, hasDueTime, recur, yearly = true)
+
+        /**
+         * Evaluate the month/year period in the selected civil calendar rather than
+         * letting the Gregorian RRULE engine reinterpret BYMONTH/BYMONTHDAY.
+         * Unsupported RFC expansion parts continue through the established engine.
+         */
+        private fun nextCalendarOccurrence(
+            original: DateTime,
+            hasDueTime: Boolean,
+            recur: Recur,
+            yearly: Boolean,
         ): Long {
+            if (recur.byYearDay.isNotEmpty() || recur.byWeekNo.isNotEmpty() ||
+                recur.byHour.isNotEmpty() || recur.byMinute.isNotEmpty() ||
+                recur.bySecond.isNotEmpty()
+            ) {
+                return invokeRecurrence(recur, original, hasDueTime)
+            }
             val system = CalendarSystemProvider.current
             val source = CalendarConverter.fromGregorian(
                 CalendarDate(original.year, original.monthOfYear, original.dayOfMonth),
                 system,
             )
-            val target = CalendarConverter.plusYears(
-                source,
-                (recur.interval ?: 1).coerceAtLeast(1),
-                system,
-            )
-            val gregorian = CalendarConverter.toGregorian(target, system)
-            val next = DateTime(
-                gregorian.year,
-                gregorian.month,
-                gregorian.day,
-                timeZone = original.timeZone,
-            ).withMillisOfDay(original.millisOfDay)
+            val interval = (recur.interval ?: 1).coerceAtLeast(1)
             val until = recurrenceUntilMillis(recur.until)
-            if (until != null && next.millis > until) return -1
-            return if (hasDueTime) {
-                createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, next.millis)
-            } else {
-                createDueDate(Task.URGENCY_SPECIFIC_DAY, next.millis)
+
+            fun finish(date: CalendarDate): Long? {
+                val gregorian = CalendarConverter.toGregorian(date, system)
+                val next = DateTime(
+                    gregorian.year,
+                    gregorian.month,
+                    gregorian.day,
+                    timeZone = original.timeZone,
+                ).withMillisOfDay(original.millisOfDay)
+                if (next.millis <= original.millis || (until != null && next.millis > until)) {
+                    return null
+                }
+                return if (hasDueTime) {
+                    createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, next.millis)
+                } else {
+                    createDueDate(Task.URGENCY_SPECIFIC_DAY, next.millis)
+                }
             }
+
+            fun selectedBySetPos(candidates: List<CalendarDate>): List<CalendarDate> {
+                if (recur.bySetPos.isEmpty()) return candidates
+                return recur.bySetPos.mapNotNull { position ->
+                    val index = if (position > 0) position - 1 else candidates.size + position
+                    candidates.getOrNull(index)
+                }.distinct()
+            }
+
+            fun weekday(date: CalendarDate): Int {
+                val gregorian = CalendarConverter.toGregorian(date, system)
+                return DateTime(
+                    gregorian.year,
+                    gregorian.month,
+                    gregorian.day,
+                    timeZone = DateTime.UTC,
+                ).dayOfWeek
+            }
+
+            fun matchesMonthDay(date: CalendarDate): Boolean {
+                if (recur.byMonthDay.isEmpty()) return true
+                val length = CalendarConverter.daysInMonth(date.year, date.month, system)
+                return recur.byMonthDay.any { value ->
+                    val resolved = if (value > 0) value else length + value + 1
+                    date.day == resolved
+                }
+            }
+
+            fun matchesMonthWeekday(date: CalendarDate): Boolean {
+                if (recur.byDay.isEmpty()) return true
+                val dayOfWeek = weekday(date)
+                val length = CalendarConverter.daysInMonth(date.year, date.month, system)
+                return recur.byDay.any { rule ->
+                    if (rule.day.calendarDay != dayOfWeek) {
+                        false
+                    } else if (rule.offset == 0) {
+                        true
+                    } else {
+                        val ordinal = if (rule.offset > 0) {
+                            (date.day - 1) / 7 + 1
+                        } else {
+                            -((length - date.day) / 7 + 1)
+                        }
+                        ordinal == rule.offset
+                    }
+                }
+            }
+
+            fun matchesYearWeekday(date: CalendarDate): Boolean {
+                if (recur.byDay.isEmpty()) return true
+                val dayOfWeek = weekday(date)
+                val yearLength = if (CalendarConverter.isLeapYear(date.year, system)) 366 else 365
+                val dayOfYear = (1..date.month - 1).sumOf {
+                    CalendarConverter.daysInMonth(date.year, it, system)
+                } + date.day
+                return recur.byDay.any { rule ->
+                    if (rule.day.calendarDay != dayOfWeek) {
+                        false
+                    } else if (rule.offset == 0 || recur.byMonth.isNotEmpty()) {
+                        rule.offset == 0 || matchesMonthWeekday(date)
+                    } else {
+                        val ordinal = if (rule.offset > 0) {
+                            (dayOfYear - 1) / 7 + 1
+                        } else {
+                            -((yearLength - dayOfYear) / 7 + 1)
+                        }
+                        ordinal == rule.offset
+                    }
+                }
+            }
+
+            val maxPeriods = if (yearly) 3_300 else 40_000
+            for (period in 0 until maxPeriods) {
+                val periodStart = try {
+                    if (yearly) {
+                        CalendarDate(source.year + period * interval, 1, 1)
+                    } else {
+                        CalendarConverter.plusMonths(
+                            CalendarDate(source.year, source.month, 1),
+                            period * interval,
+                            system,
+                        )
+                    }
+                } catch (_: IllegalArgumentException) {
+                    return -1L
+                }
+                val months = when {
+                    yearly && recur.byMonth.isNotEmpty() -> recur.byMonth.distinct().sorted()
+                    yearly && (recur.byMonthDay.isNotEmpty() || recur.byDay.isNotEmpty()) -> (1..12).toList()
+                    yearly -> listOf(source.month)
+                    else -> listOf(periodStart.month)
+                }
+                if (!yearly && recur.byMonth.isNotEmpty() && periodStart.month !in recur.byMonth) {
+                    continue
+                }
+
+                val candidates = mutableListOf<CalendarDate>()
+                for (month in months) {
+                    if (month !in 1..12) continue
+                    val length = CalendarConverter.daysInMonth(periodStart.year, month, system)
+                    val dayValues = when {
+                        recur.byMonthDay.isNotEmpty() -> recur.byMonthDay.map { value ->
+                            if (value > 0) value else length + value + 1
+                        }
+                        recur.byDay.isNotEmpty() -> (1..length).toList()
+                        else -> listOf(source.day.coerceAtMost(length))
+                    }
+                    for (day in dayValues.distinct()) {
+                        if (day !in 1..length) continue
+                        val candidate = CalendarDate(periodStart.year, month, day)
+                        if (!matchesMonthDay(candidate)) continue
+                        val weekdayMatches = if (yearly && recur.byMonth.isEmpty()) {
+                            matchesYearWeekday(candidate)
+                        } else {
+                            matchesMonthWeekday(candidate)
+                        }
+                        if (weekdayMatches) candidates += candidate
+                    }
+                }
+
+                val ordered = selectedBySetPos(candidates.distinct().sortedWith(
+                    compareBy<CalendarDate>({ it.month }, { it.day })
+                ))
+                for (candidate in ordered) {
+                    finish(candidate)?.let { return it }
+                }
+            }
+            return -1L
         }
 
         private fun handleMonthlyRepeat(
