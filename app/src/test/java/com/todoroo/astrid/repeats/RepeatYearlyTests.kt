@@ -38,6 +38,26 @@ class RepeatYearlyTests : RepeatTests() {
     }
 
     @Test
+    fun yearlyByMonthAndLastDayUsePersianCalendar() {
+        val previous = CalendarSystemProvider.current
+        try {
+            CalendarSystemProvider.current = CalendarSystem.PERSIAN
+            val start = CalendarConverter.toGregorian(CalendarDate(1405, 1, 1), CalendarSystem.PERSIAN)
+            val expected = CalendarConverter.toGregorian(CalendarDate(1405, 1, 31), CalendarSystem.PERSIAN)
+            val task = newFromDue(
+                "FREQ=YEARLY;BYMONTH=1;BYMONTHDAY=-1",
+                newDayTime(start.year, start.month, start.day, 8, 30),
+            )
+            assertEquals(
+                newDayTime(expected.year, expected.month, expected.day, 8, 30),
+                calculateNextDueDate(task),
+            )
+        } finally {
+            CalendarSystemProvider.current = previous
+        }
+    }
+
+    @Test
     fun testRepeatYearlyFromDueDate() {
         val task = newFromDue("FREQ=YEARLY;INTERVAL=2", newDayTime(2016, 8, 28, 1, 44))
 
