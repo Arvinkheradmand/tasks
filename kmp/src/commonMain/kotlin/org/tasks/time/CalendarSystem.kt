@@ -8,8 +8,16 @@ package org.tasks.time
  * never rewrites a task timestamp.
  */
 enum class CalendarSystem {
+    /** Proleptic Gregorian calendar. */
     GREGORIAN,
+
+    /** Solar Hijri calendar using the Borkowski break-year algorithm. */
     PERSIAN,
+
+    /**
+     * Deterministic tabular Islamic calendar (30-year arithmetic cycle).
+     * This is not an Umm al-Qura calendar and does not model local moon sighting.
+     */
     ISLAMIC_CIVIL,
 }
 
