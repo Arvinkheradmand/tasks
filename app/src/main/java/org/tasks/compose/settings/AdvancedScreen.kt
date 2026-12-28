@@ -30,6 +30,8 @@ fun AdvancedScreen(
     calendarEndAtDueTime: Boolean,
     badgesEnabled: Boolean,
     badgeFilterName: String,
+    languageSummary: String,
+    onLanguage: () -> Unit,
     onAstridSort: (Boolean) -> Unit,
     onAttachmentDir: () -> Unit,
     onCalendarEndAtDueTime: (Boolean) -> Unit,
@@ -47,6 +49,22 @@ fun AdvancedScreen(
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
     ) {
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+
+        // App language
+        Column(
+            modifier = Modifier.padding(horizontal = SettingsContentPadding),
+            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
+        ) {
+            SettingsItemCard {
+                PreferenceRow(
+                    title = stringResource(R.string.app_language),
+                    summary = languageSummary,
+                    onClick = onLanguage,
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
         // Astrid sort & attachment dir island
