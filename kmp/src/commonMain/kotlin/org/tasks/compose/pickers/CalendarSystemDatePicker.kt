@@ -97,9 +97,9 @@ fun CalendarSystemDatePicker(
         timeZone = UTC,
     ).millis
     val firstDayOfWeek = DateTime(firstMonthMillis, UTC).dayOfWeek
-    // DateTime follows ISO-8601: Monday=1 ... Sunday=7.
-    // Keep that numbering so Saturday-first calendars begin at ISO day 6. 
-    val firstIsoDay = firstDayOfWeek
+    // This project's DateTime uses Sunday=1 ... Saturday=7.
+    // Convert to ISO numbering (Monday=1 ... Sunday=7) for week alignment.
+    val firstIsoDay = if (firstDayOfWeek == 1) 7 else firstDayOfWeek - 1
     val leadingDays = (firstIsoDay - weekStartIso + 7) % 7
     val monthLength = CalendarConverter.daysInMonth(displayedYear, displayedMonth, system)
     val rowCount = (leadingDays + monthLength + 6) / 7
