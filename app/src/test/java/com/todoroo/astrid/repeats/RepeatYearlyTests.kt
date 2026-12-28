@@ -58,6 +58,26 @@ class RepeatYearlyTests : RepeatTests() {
     }
 
     @Test
+    fun yearlyOrdinalWeekdayUsesThePersianYearBoundary() {
+        val previous = CalendarSystemProvider.current
+        try {
+            CalendarSystemProvider.current = CalendarSystem.PERSIAN
+            val start = CalendarConverter.toGregorian(CalendarDate(1405, 1, 1), CalendarSystem.PERSIAN)
+            val expected = CalendarConverter.toGregorian(CalendarDate(1405, 1, 3), CalendarSystem.PERSIAN)
+            val task = newFromDue(
+                "FREQ=YEARLY;BYDAY=1MO",
+                newDayTime(start.year, start.month, start.day, 8, 30),
+            )
+            assertEquals(
+                newDayTime(expected.year, expected.month, expected.day, 8, 30),
+                calculateNextDueDate(task),
+            )
+        } finally {
+            CalendarSystemProvider.current = previous
+        }
+    }
+
+    @Test
     fun testRepeatYearlyFromDueDate() {
         val task = newFromDue("FREQ=YEARLY;INTERVAL=2", newDayTime(2016, 8, 28, 1, 44))
 
