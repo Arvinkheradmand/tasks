@@ -26,7 +26,10 @@ class LocalePickerDialog : DialogFragment() {
                 if (event == XmlPullParser.START_TAG && parser.name == "locale") {
                     locales.add(
                         Locale.forLanguageTag(
-                            parser.getAttributeValue("http://schemas.android.com/apk/res/android", "name")
+                            parser.getAttributeValue(
+                                "http://schemas.android.com/apk/res/android",
+                                "name",
+                            )
                         )
                     )
                 }
