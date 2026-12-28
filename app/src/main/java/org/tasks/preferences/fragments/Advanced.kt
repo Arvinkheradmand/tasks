@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import java.util.Locale
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
@@ -63,11 +64,8 @@ class Advanced : Fragment() {
         val languageTag = appLocales.toLanguageTags().ifBlank {
             resources.configuration.locales[0].toLanguageTag()
         }
-        return if (languageTag.substringBefore('-').equals("fa", ignoreCase = true)) {
-            getString(R.string.language_persian)
-        } else {
-            getString(R.string.language_english)
-        }
+        val selectedLocale = Locale.forLanguageTag(languageTag)
+        return selectedLocale.getDisplayName(selectedLocale)
     }
 
     private val viewModel: AdvancedViewModel by viewModels()
