@@ -73,13 +73,13 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
 
     suspend fun calendarSystem(): CalendarSystem =
         runCatching {
-            CalendarSystem.valueOf(get(calendarSystem, CalendarSystem.GREGORIAN.name))
+            CalendarSystem.valueOf(get(calendarSystemKey, CalendarSystem.GREGORIAN.name))
         }.getOrDefault(CalendarSystem.GREGORIAN).also {
             CalendarSystemProvider.current = it
         }
 
     suspend fun setCalendarSystem(system: CalendarSystem) {
-        set(calendarSystem, system.name)
+        set(calendarSystemKey, system.name)
         CalendarSystemProvider.current = system
     }
 
@@ -213,6 +213,6 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
         val defaultOpenFilter = stringPreferencesKey("default_open_filter")
         val lastViewedList = stringPreferencesKey("last_viewed_list")
         val languageTag = stringPreferencesKey("language_tag")
-        val calendarSystem = stringPreferencesKey("calendar_system")
+        val calendarSystemKey = stringPreferencesKey("calendar_system")
     }
 }
