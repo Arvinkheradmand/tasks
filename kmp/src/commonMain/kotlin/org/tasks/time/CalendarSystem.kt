@@ -53,7 +53,7 @@ object CalendarConverter {
             CalendarSystem.PERSIAN -> persianFromJdn(jdn)
             CalendarSystem.ISLAMIC_CIVIL -> islamicFromJdn(jdn)
         }
-        validateYear(result.year, system)
+        validate(result, system)
         return result
     }
 
