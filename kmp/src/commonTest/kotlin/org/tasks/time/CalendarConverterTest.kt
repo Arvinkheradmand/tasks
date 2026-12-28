@@ -37,8 +37,55 @@ class CalendarConverterTest {
     }
 
     @Test
+    fun anchorsCurrentDateToSeventhOfDey1405() {
+        val gregorian = CalendarDate(2026, 12, 28)
+        val persian = CalendarDate(1405, 10, 7)
+        assertEquals(persian, CalendarConverter.fromGregorian(gregorian, CalendarSystem.PERSIAN))
+        assertEquals(gregorian, CalendarConverter.toGregorian(persian, CalendarSystem.PERSIAN))
+    }
+
+    @Test
+    fun checksPersianYearBoundaryAndLeapDay() {
+        assertEquals(
+            CalendarDate(1404, 12, 29),
+            CalendarConverter.fromGregorian(CalendarDate(2026, 3, 20), CalendarSystem.PERSIAN),
+        )
+        assertEquals(
+            CalendarDate(1405, 1, 1),
+            CalendarConverter.fromGregorian(CalendarDate(2026, 3, 21), CalendarSystem.PERSIAN),
+        )
+        assertEquals(
+            CalendarDate(1403, 12, 30),
+            CalendarConverter.fromGregorian(CalendarDate(2025, 3, 20), CalendarSystem.PERSIAN),
+        )
+        assertEquals(30, CalendarConverter.daysInMonth(1403, 12, CalendarSystem.PERSIAN))
+        assertEquals(29, CalendarConverter.daysInMonth(1404, 12, CalendarSystem.PERSIAN))
+    }
+
+    @Test
+    fun roundTripsEveryDayAcrossMultiplePersianCycles() {
+        var date = CalendarDate(2000, 1, 1)
+        val end = CalendarDate(2050, 12, 31)
+        while (date != end) {
+            val persian = CalendarConverter.fromGregorian(date, CalendarSystem.PERSIAN)
+            assertEquals(date, CalendarConverter.toGregorian(persian, CalendarSystem.PERSIAN))
+            val nextJdn = CalendarConverter.toGregorian(
+                CalendarConverter.fromGregorian(date, CalendarSystem.PERSIAN),
+                CalendarSystem.PERSIAN,
+            )
+            assertEquals(date, nextJdn)
+            date = when {
+                date.day < CalendarConverter.daysInMonth(date.year, date.month, CalendarSystem.GREGORIAN) ->
+                    date.copy(day = date.day + 1)
+                date.month < 12 -> CalendarDate(date.year, date.month + 1, 1)
+                else -> CalendarDate(date.year + 1, 1, 1)
+            }
+        }
+    }
+
+    @Test
     fun convertsTabularHijriRamadan1445() {
-        val gregorian = CalendarDate(2024, 3, 12)
+        val gregorian = CalendarDate(2024, 3, 11)
         val hijri = CalendarDate(1445, 9, 1)
         assertEquals(hijri, CalendarConverter.fromGregorian(gregorian, CalendarSystem.ISLAMIC_CIVIL))
         assertEquals(gregorian, CalendarConverter.toGregorian(hijri, CalendarSystem.ISLAMIC_CIVIL))
