@@ -55,6 +55,8 @@ import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import org.tasks.themes.ThemeBase
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import timber.log.Timber
 import java.util.Locale
@@ -89,6 +91,12 @@ class TasksApplication : Application(), Configuration.Provider {
         registerActivityLifecycleCallbacks(foregroundActivity)
         startKoinOverHilt()
         syncComposeResourceLocale()
+        CalendarSystemProvider.current = runCatching {
+            CalendarSystem.valueOf(
+                preferences.getStringValue(R.string.p_calendar_system)
+                    ?: CalendarSystem.GREGORIAN.name
+            )
+        }.getOrDefault(CalendarSystem.GREGORIAN)
         buildSetup.setup()
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
