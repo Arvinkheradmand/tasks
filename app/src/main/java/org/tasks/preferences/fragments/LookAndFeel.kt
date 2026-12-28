@@ -121,6 +121,7 @@ class LookAndFeel : Fragment() {
                 openLastViewedList = viewModel.settings.openLastViewedList,
                 defaultFilterName = viewModel.defaultFilterName,
                 localeName = viewModel.localeName,
+                showCalendarSystem = false,
                 onTheme = {
                     newThemePickerDialog(theme.themeBase.index)
                         .show(parentFragmentManager, FRAG_TAG_THEME_PICKER)
