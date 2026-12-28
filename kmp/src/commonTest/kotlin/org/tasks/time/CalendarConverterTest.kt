@@ -69,11 +69,6 @@ class CalendarConverterTest {
         while (date != end) {
             val persian = CalendarConverter.fromGregorian(date, CalendarSystem.PERSIAN)
             assertEquals(date, CalendarConverter.toGregorian(persian, CalendarSystem.PERSIAN))
-            val nextJdn = CalendarConverter.toGregorian(
-                CalendarConverter.fromGregorian(date, CalendarSystem.PERSIAN),
-                CalendarSystem.PERSIAN,
-            )
-            assertEquals(date, nextJdn)
             date = when {
                 date.day < CalendarConverter.daysInMonth(date.year, date.month, CalendarSystem.GREGORIAN) ->
                     date.copy(day = date.day + 1)
@@ -81,6 +76,14 @@ class CalendarConverterTest {
                 else -> CalendarDate(date.year + 1, 1, 1)
             }
         }
+    }
+
+    @Test
+    fun tabularHijriEpochMatchesTheCivilEpoch() {
+        val epoch = CalendarDate(1, 1, 1)
+        val gregorian = CalendarDate(622, 7, 19)
+        assertEquals(gregorian, CalendarConverter.toGregorian(epoch, CalendarSystem.ISLAMIC_CIVIL))
+        assertEquals(epoch, CalendarConverter.fromGregorian(gregorian, CalendarSystem.ISLAMIC_CIVIL))
     }
 
     @Test
