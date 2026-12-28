@@ -224,7 +224,8 @@ class RepeatTaskHelper @Inject constructor(
             recur: Recur,
             yearly: Boolean,
         ): Long {
-            if (recur.byWeekNo.isNotEmpty() || recur.byHour.isNotEmpty() ||
+            if ((!yearly && recur.byYearDay.isNotEmpty()) || recur.byWeekNo.isNotEmpty() ||
+                recur.byHour.isNotEmpty() ||
                 recur.byMinute.isNotEmpty() || recur.bySecond.isNotEmpty()
             ) {
                 return invokeRecurrence(recur, original, hasDueTime)
