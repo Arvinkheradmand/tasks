@@ -6,17 +6,25 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.dynamicColorScheme
+import org.jetbrains.compose.resources.Font
+import org.tasks.kmp.org.tasks.time.currentLocaleTag
 import org.tasks.kmp.org.tasks.themes.ThemeColor
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.vazirmatn_bold
+import tasks.kmp.generated.resources.vazirmatn_regular
 import org.tasks.kmp.org.tasks.themes.ColorProvider
 import org.tasks.kmp.org.tasks.themes.ColorProvider.BLACK
 import org.tasks.kmp.org.tasks.themes.ColorProvider.WHITE
@@ -105,7 +113,19 @@ fun TasksTheme(
             surfaceContainerLowest = Color.White,
         )
     }
-    MaterialTheme(colorScheme = colorScheme) {
+    val isPersian = currentLocaleTag().startsWith("fa", ignoreCase = true)
+    val typography = if (isPersian) {
+        Typography(
+            defaultFontFamily = FontFamily(
+                Font(Res.font.vazirmatn_regular, FontWeight.Normal),
+                Font(Res.font.vazirmatn_bold, FontWeight.Bold),
+            ),
+        )
+    } else {
+        Typography()
+    }
+
+    MaterialTheme(colorScheme = colorScheme, typography = typography) {
         CompositionLocalProvider(
             LocalIsDarkTheme provides isDark,
             LocalThemeColor provides seedColor,
