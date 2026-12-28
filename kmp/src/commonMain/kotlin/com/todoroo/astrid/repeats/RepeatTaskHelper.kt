@@ -278,7 +278,7 @@ class RepeatTaskHelper @Inject constructor(
                 if (recur.byMonthDay.isEmpty()) return true
                 val length = CalendarConverter.daysInMonth(date.year, date.month, system)
                 return recur.byMonthDay.any { value ->
-                    val resolved = if (value > 0) value else length + value + 1
+                    val resolved = if (value > 0) value.coerceAtMost(length) else length + value + 1
                     date.day == resolved
                 }
             }
