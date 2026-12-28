@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +40,7 @@ import org.tasks.kmp.org.tasks.time.currentLocaleTag
  * Selection is written back as a UTC Gregorian date, preserving the app's
  * canonical timestamp and all existing reminder/sync behavior.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarSystemDatePicker(
     state: DatePickerState,
