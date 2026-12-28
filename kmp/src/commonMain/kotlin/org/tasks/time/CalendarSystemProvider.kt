@@ -1,12 +1,17 @@
 package org.tasks.time
 
-import kotlin.concurrent.Volatile
+import androidx.compose.runtime.mutableStateOf
 
 /**
- * Process-wide display preference. The persisted value is loaded by the platform
- * application before task screens are created.
+ * Process-wide calendar display preference. Backed by Compose state so open
+ * date pickers and visible task rows react immediately when the setting changes.
  */
 object CalendarSystemProvider {
-    @Volatile
-    var current: CalendarSystem = CalendarSystem.GREGORIAN
+    private val state = mutableStateOf(CalendarSystem.GREGORIAN)
+
+    var current: CalendarSystem
+        get() = state.value
+        set(value) {
+            state.value = value
+        }
 }
