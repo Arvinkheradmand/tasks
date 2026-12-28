@@ -1,0 +1,66 @@
+package org.tasks.time
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class CalendarConverterTest {
+    @Test
+    fun convertsNowruz2024ToPersianNewYear() {
+        assertEquals(
+            CalendarDate(1403, 1, 1),
+            CalendarConverter.fromGregorian(
+                CalendarDate(2024, 3, 20),
+                CalendarSystem.PERSIAN,
+            ),
+        )
+        assertEquals(
+            CalendarDate(2024, 3, 20),
+            CalendarConverter.toGregorian(
+                CalendarDate(1403, 1, 1),
+                CalendarSystem.PERSIAN,
+            ),
+        )
+    }
+
+    @Test
+    fun convertsKnownPersianDatesInBothDirections() {
+        val dates = listOf(
+            CalendarDate(1399, 1, 1) to CalendarDate(2020, 3, 20),
+            CalendarDate(1402, 1, 1) to CalendarDate(2023, 3, 21),
+            CalendarDate(1404, 1, 1) to CalendarDate(2025, 3, 21),
+        )
+        dates.forEach { (persian, gregorian) ->
+            assertEquals(gregorian, CalendarConverter.toGregorian(persian, CalendarSystem.PERSIAN))
+            assertEquals(persian, CalendarConverter.fromGregorian(gregorian, CalendarSystem.PERSIAN))
+        }
+    }
+
+    @Test
+    fun convertsTabularHijriRamadan1445() {
+        val gregorian = CalendarDate(2024, 3, 12)
+        val hijri = CalendarDate(1445, 9, 1)
+        assertEquals(hijri, CalendarConverter.fromGregorian(gregorian, CalendarSystem.ISLAMIC_CIVIL))
+        assertEquals(gregorian, CalendarConverter.toGregorian(hijri, CalendarSystem.ISLAMIC_CIVIL))
+    }
+
+    @Test
+    fun validatesCalendarSpecificMonthLengths() {
+        assertEquals(30, CalendarConverter.daysInMonth(1403, 12, CalendarSystem.PERSIAN))
+        assertEquals(29, CalendarConverter.daysInMonth(1404, 12, CalendarSystem.PERSIAN))
+        assertEquals(30, CalendarConverter.daysInMonth(1445, 12, CalendarSystem.ISLAMIC_CIVIL))
+        assertFailsWith<IllegalArgumentException> {
+            CalendarConverter.toGregorian(
+                CalendarDate(1404, 12, 30),
+                CalendarSystem.PERSIAN,
+            )
+        }
+    }
+
+    @Test
+    fun gregorianConversionIsIdentity() {
+        val date = CalendarDate(2026, 12, 28)
+        assertEquals(date, CalendarConverter.fromGregorian(date, CalendarSystem.GREGORIAN))
+        assertEquals(date, CalendarConverter.toGregorian(date, CalendarSystem.GREGORIAN))
+    }
+}
