@@ -88,13 +88,15 @@ class DateFormatter internal constructor(
         return if (system == CalendarSystem.GREGORIAN) {
             platform.date(date, style)
         } else {
-            CalendarDateFormatter.format(
-                timestamp = date,
-                style = style,
-                system = system,
-                localeTag = currentLocaleTag(),
-                weekday = platform::dayOfWeek,
-            )
+            runCatching {
+                CalendarDateFormatter.format(
+                    timestamp = date,
+                    style = style,
+                    system = system,
+                    localeTag = currentLocaleTag(),
+                    weekday = platform::dayOfWeek,
+                )
+            }.getOrElse { platform.date(date, style) }
         }
     }
 
@@ -137,10 +139,12 @@ class DateFormatter internal constructor(
     private fun currentDisplayYear(): Int {
         val now = DateTime(currentTimeMillis())
         val system = CalendarSystemProvider.current
-        return CalendarConverter.fromGregorian(
-            CalendarDate(now.year, now.monthOfYear, now.dayOfMonth),
-            system,
-        ).year
+        return runCatching {
+            CalendarConverter.fromGregorian(
+                CalendarDate(now.year, now.monthOfYear, now.dayOfMonth),
+                system,
+            ).year
+        }.getOrDefault(now.year)
     }
 
     private fun stripYear(date: String, year: Int): String {
