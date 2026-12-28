@@ -140,6 +140,44 @@ class CalendarConverterTest {
     }
 
     @Test
+    fun supportsHijriRangeWithoutProducingOutOfRangeGregorianDates() {
+        val first = CalendarDate(
+            CalendarConverter.MIN_ISLAMIC_CIVIL_YEAR,
+            1,
+            1,
+        )
+        val last = CalendarDate(
+            CalendarConverter.MAX_ISLAMIC_CIVIL_YEAR,
+            12,
+            CalendarConverter.daysInMonth(
+                CalendarConverter.MAX_ISLAMIC_CIVIL_YEAR,
+                12,
+                CalendarSystem.ISLAMIC_CIVIL,
+            ),
+        )
+        assertEquals(
+            first,
+            CalendarConverter.fromGregorian(
+                CalendarConverter.toGregorian(first, CalendarSystem.ISLAMIC_CIVIL),
+                CalendarSystem.ISLAMIC_CIVIL,
+            ),
+        )
+        assertEquals(
+            last,
+            CalendarConverter.fromGregorian(
+                CalendarConverter.toGregorian(last, CalendarSystem.ISLAMIC_CIVIL),
+                CalendarSystem.ISLAMIC_CIVIL,
+            ),
+        )
+        assertFailsWith<IllegalArgumentException> {
+            CalendarConverter.toGregorian(
+                CalendarDate(CalendarConverter.MAX_ISLAMIC_CIVIL_YEAR + 1, 1, 1),
+                CalendarSystem.ISLAMIC_CIVIL,
+            )
+        }
+    }
+
+    @Test
     fun roundTripsEveryDayAcrossMultipleHijriCycles() {
         var date = CalendarDate(2000, 1, 1)
         val end = CalendarDate(2050, 12, 31)
