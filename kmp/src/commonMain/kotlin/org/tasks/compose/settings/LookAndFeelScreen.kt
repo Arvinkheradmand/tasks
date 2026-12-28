@@ -68,8 +68,9 @@ fun LookAndFeelScreen(
     openLastViewedList: Boolean,
     defaultFilterName: String,
     localeName: String,
-    calendarSystem: CalendarSystem,
-    onCalendarSystem: () -> Unit,
+    calendarSystem: CalendarSystem = CalendarSystem.GREGORIAN,
+    onCalendarSystem: () -> Unit = {},
+    showCalendarSystem: Boolean = true,
     onTheme: () -> Unit,
     onDynamicColor: (Boolean) -> Unit,
     onColor: () -> Unit,
@@ -183,7 +184,8 @@ fun LookAndFeelScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
-            val localizationItems = 2 + if (showLanguage) 1 else 0
+            val localizationItems = 1 + (if (showLanguage) 1 else 0) +
+                (if (showCalendarSystem) 1 else 0)
             var localizationIndex = 0
             if (showLanguage) {
                 SettingsItemCard(
@@ -196,20 +198,22 @@ fun LookAndFeelScreen(
                     )
                 }
             }
-            SettingsItemCard(
-                position = CardPosition.forIndex(localizationIndex++, localizationItems),
-            ) {
-                PreferenceRow(
-                    title = stringResource(Res.string.calendar_system),
-                    summary = stringResource(
-                        when (calendarSystem) {
-                            CalendarSystem.GREGORIAN -> Res.string.calendar_gregorian
-                            CalendarSystem.PERSIAN -> Res.string.calendar_persian
-                            CalendarSystem.ISLAMIC_CIVIL -> Res.string.calendar_hijri
-                        }
-                    ),
-                    onClick = onCalendarSystem,
-                )
+            if (showCalendarSystem) {
+                SettingsItemCard(
+                    position = CardPosition.forIndex(localizationIndex++, localizationItems),
+                ) {
+                    PreferenceRow(
+                        title = stringResource(Res.string.calendar_system),
+                        summary = stringResource(
+                            when (calendarSystem) {
+                                CalendarSystem.GREGORIAN -> Res.string.calendar_gregorian
+                                CalendarSystem.PERSIAN -> Res.string.calendar_persian
+                                CalendarSystem.ISLAMIC_CIVIL -> Res.string.calendar_hijri
+                            }
+                        ),
+                        onClick = onCalendarSystem,
+                    )
+                }
             }
             SettingsItemCard(
                 position = CardPosition.forIndex(localizationIndex, localizationItems),
