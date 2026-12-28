@@ -1,0 +1,211 @@
+package org.tasks.compose.pickers
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DatePickerState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import org.tasks.time.CalendarConverter
+import org.tasks.time.CalendarDate
+import org.tasks.time.CalendarDateFormatter
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
+import org.tasks.time.DateTime
+import org.tasks.time.DateTime.Companion.UTC
+import org.tasks.kmp.org.tasks.time.currentLocaleTag
+
+/**
+ * Calendar-aware replacement for Material's Gregorian-only date grid.
+ * Selection is written back as a UTC Gregorian date, preserving the app's
+ * canonical timestamp and all existing reminder/sync behavior.
+ */
+@Composable
+fun CalendarSystemDatePicker(
+    state: DatePickerState,
+    modifier: Modifier = Modifier,
+) {
+    val system = CalendarSystemProvider.current
+    val localeTag = currentLocaleTag()
+    val language = localeTag.substringBefore('-').substringBefore('_').lowercase()
+    val weekStartIso = if (language in setOf("fa", "ar", "ur", "ps")) 6 else 1
+
+    val initialMillis = state.selectedDateMillis ?: state.displayedMonthMillis
+    val initialGregorian = DateTime(initialMillis, UTC)
+    val initialCalendarDate = CalendarConverter.fromGregorian(
+        CalendarDate(
+            initialGregorian.year,
+            initialGregorian.monthOfYear,
+            initialGregorian.dayOfMonth,
+        ),
+        system,
+    )
+    var displayedYear by remember(system, initialMillis) {
+        mutableIntStateOf(initialCalendarDate.year)
+    }
+    var displayedMonth by remember(system, initialMillis) {
+        mutableIntStateOf(initialCalendarDate.month)
+    }
+
+    val selectedCalendarDate = state.selectedDateMillis?.let { millis ->
+        val selected = DateTime(millis, UTC)
+        CalendarConverter.fromGregorian(
+            CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
+            system,
+        )
+    }
+
+    val firstGregorian = CalendarConverter.toGregorian(
+        CalendarDate(displayedYear, displayedMonth, 1),
+        system,
+    )
+    val firstMonthMillis = DateTime(
+        firstGregorian.year,
+        firstGregorian.month,
+        1,
+        timeZone = UTC,
+    ).millis
+    val firstDayOfWeek = DateTime(firstMonthMillis, UTC).dayOfWeek
+    val firstIsoDay = if (firstDayOfWeek == 1) 7 else firstDayOfWeek - 1
+    val leadingDays = (firstIsoDay - weekStartIso + 7) % 7
+    val monthLength = CalendarConverter.daysInMonth(displayedYear, displayedMonth, system)
+    val rowCount = (leadingDays + monthLength + 6) / 7
+
+    fun moveMonth(delta: Int) {
+        val total = displayedYear * 12 + displayedMonth - 1 + delta
+        displayedYear = total.floorDiv(12)
+        displayedMonth = total - displayedYear * 12 + 1
+        val gregorian = CalendarConverter.toGregorian(
+            CalendarDate(displayedYear, displayedMonth, 1),
+            system,
+        )
+        state.displayedMonthMillis = DateTime(
+            gregorian.year,
+            gregorian.month,
+            1,
+            timeZone = UTC,
+        ).millis
+    }
+
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            TextButton(onClick = { moveMonth(-1) }) {
+                Text("‹", style = MaterialTheme.typography.headlineSmall)
+            }
+            val monthName = CalendarDateFormatter.monthLabel(displayedMonth, system, localeTag)
+            val yearLabel = CalendarDateFormatter.localizeDigits(displayedYear.toString(), language)
+            Text(
+                text = if (monthName.length == 2 && monthName.all { it.isDigit() }) {
+                    "$yearLabel/$monthName"
+                } else {
+                    "$monthName $yearLabel"
+                },
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            TextButton(onClick = { moveMonth(1) }) {
+                Text("›", style = MaterialTheme.typography.headlineSmall)
+            }
+        }
+
+        val weekdayLabels = when {
+            weekStartIso == 6 && language == "fa" -> listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
+            weekStartIso == 6 -> listOf("س", "ح", "ن", "ث", "ر", "خ", "ج")
+            else -> listOf("M", "T", "W", "T", "F", "S", "S")
+        }
+        Row(modifier = Modifier.fillMaxWidth()) {
+            weekdayLabels.forEach { label ->
+                Box(
+                    modifier = Modifier.weight(1f).aspectRatio(1f),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        }
+
+        repeat(rowCount) { row ->
+            Row(modifier = Modifier.fillMaxWidth()) {
+                repeat(7) { column ->
+                    val day = row * 7 + column - leadingDays + 1
+                    if (day in 1..monthLength) {
+                        val isSelected = selectedCalendarDate == CalendarDate(
+                            displayedYear,
+                            displayedMonth,
+                            day,
+                        )
+                        val dayLabel = CalendarDateFormatter.localizeDigits(day.toString(), language)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
+                                .padding(2.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.surface,
+                                )
+                                .clickable {
+                                    val gregorian = CalendarConverter.toGregorian(
+                                        CalendarDate(displayedYear, displayedMonth, day),
+                                        system,
+                                    )
+                                    val selectedMillis = DateTime(
+                                        gregorian.year,
+                                        gregorian.month,
+                                        gregorian.day,
+                                        timeZone = UTC,
+                                    ).millis
+                                    state.selectedDateMillis = selectedMillis
+                                    state.displayedMonthMillis = firstMonthMillis
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = dayLabel,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                                else MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            )
+                        }
+                    } else {
+                        Box(modifier = Modifier.weight(1f).aspectRatio(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Int.floorDiv(divisor: Int): Int {
+    val quotient = this / divisor
+    val remainder = this % divisor
+    return if (remainder != 0 && this < 0) quotient - 1 else quotient
+}
