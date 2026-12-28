@@ -40,6 +40,46 @@ class RepeatMonthlyTests : RepeatTests() {
     }
 
     @Test
+    fun monthlyByWeekdayExpandsInPersianCalendar() {
+        val previous = CalendarSystemProvider.current
+        try {
+            CalendarSystemProvider.current = CalendarSystem.PERSIAN
+            val start = CalendarConverter.toGregorian(CalendarDate(1405, 10, 7), CalendarSystem.PERSIAN)
+            val expected = CalendarConverter.toGregorian(CalendarDate(1405, 10, 14), CalendarSystem.PERSIAN)
+            val task = newFromDue(
+                "FREQ=MONTHLY;BYDAY=MO",
+                newDayTime(start.year, start.month, start.day, 9, 15),
+            )
+            assertEquals(
+                newDayTime(expected.year, expected.month, expected.day, 9, 15),
+                calculateNextDueDate(task),
+            )
+        } finally {
+            CalendarSystemProvider.current = previous
+        }
+    }
+
+    @Test
+    fun negativeMonthDaySelectsLastDayOfPersianMonth() {
+        val previous = CalendarSystemProvider.current
+        try {
+            CalendarSystemProvider.current = CalendarSystem.PERSIAN
+            val start = CalendarConverter.toGregorian(CalendarDate(1405, 10, 7), CalendarSystem.PERSIAN)
+            val expected = CalendarConverter.toGregorian(CalendarDate(1405, 10, 30), CalendarSystem.PERSIAN)
+            val task = newFromDue(
+                "FREQ=MONTHLY;BYMONTHDAY=-1",
+                newDayTime(start.year, start.month, start.day, 9, 15),
+            )
+            assertEquals(
+                newDayTime(expected.year, expected.month, expected.day, 9, 15),
+                calculateNextDueDate(task),
+            )
+        } finally {
+            CalendarSystemProvider.current = previous
+        }
+    }
+
+    @Test
     fun testRepeatMonthlyFromDueDate() {
         val task = newFromDue("FREQ=MONTHLY;INTERVAL=3", newDayTime(2016, 8, 28, 1, 44))
 
