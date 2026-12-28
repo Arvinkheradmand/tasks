@@ -788,4 +788,8 @@
     <string name="collapse_group">Collapse group</string>
     <string name="lists">Lists</string>
     <string name="guest_create_list_message">You currently have guest access to shared lists. To create and sync your own private lists to the cloud, you'll need a Tasks.org subscription. Or, you can create a free local list that stays on this device.</string>
+    <string name="calendar_system">Calendar system</string>
+    <string name="calendar_gregorian">Gregorian</string>
+    <string name="calendar_persian">Persian (Solar Hijri)</string>
+    <string name="calendar_hijri">Islamic (tabular Hijri)</string>
 </resources>
