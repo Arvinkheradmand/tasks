@@ -97,6 +97,7 @@ class TasksApplication : Application(), Configuration.Provider {
                     ?: CalendarSystem.GREGORIAN.name
             )
         }.getOrDefault(CalendarSystem.GREGORIAN)
+        scope.launch { tasksPreferences.setCalendarSystem(CalendarSystemProvider.current) }
         buildSetup.setup()
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
