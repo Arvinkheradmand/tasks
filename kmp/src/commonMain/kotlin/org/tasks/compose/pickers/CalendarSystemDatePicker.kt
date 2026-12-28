@@ -125,12 +125,18 @@ fun CalendarSystemDatePicker(
 
     fun moveMonth(delta: Int) {
         val total = displayedYear * 12 + displayedMonth - 1 + delta
-        displayedYear = total.floorDiv(12)
-        displayedMonth = total - displayedYear * 12 + 1
-        val gregorian = CalendarConverter.toGregorian(
-            CalendarDate(displayedYear, displayedMonth, 1),
-            system,
-        )
+        val targetYear = total.floorDiv(12)
+        val targetMonth = total - targetYear * 12 + 1
+        val gregorian = try {
+            CalendarConverter.toGregorian(
+                CalendarDate(targetYear, targetMonth, 1),
+                system,
+            )
+        } catch (_: IllegalArgumentException) {
+            return
+        }
+        displayedYear = targetYear
+        displayedMonth = targetMonth
         state.displayedMonthMillis = DateTime(
             gregorian.year,
             gregorian.month,
@@ -188,7 +194,7 @@ fun CalendarSystemDatePicker(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = yearInput,
-                    onValueChange = { yearInput = it.filter { char -> char in '0'..'9' || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
+                    onValueChange = { yearInput = it.filter { char -> char in '0'..'9' || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" || char == '-' } },
                     label = { Text(yearLabel) },
                     modifier = Modifier.weight(1.5f),
                     singleLine = true,
