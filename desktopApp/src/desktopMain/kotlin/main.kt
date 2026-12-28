@@ -177,6 +177,7 @@ fun main() {
     val versionCode = koin.get<PlatformConfiguration>().versionCode
     runBlocking {
         koin.get<AppPreferences>().recordInstallIfNeeded(versionCode)
+        koin.get<TasksPreferences>().calendarSystem()
         koin.get<TasksPreferences>()
             .get(TasksPreferences.languageTag, "")
             .takeIf { it.isNotBlank() }
