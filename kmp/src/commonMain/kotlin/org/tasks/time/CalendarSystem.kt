@@ -68,6 +68,25 @@ object CalendarConverter {
         }
     }
 
+    fun plusMonths(date: CalendarDate, months: Int, system: CalendarSystem): CalendarDate {
+        validate(date, system)
+        val totalMonths = date.year.toLong() * 12 + date.month - 1 + months
+        val targetYear = floorDiv(totalMonths, 12).toInt()
+        val targetMonth = (totalMonths - targetYear.toLong() * 12).toInt() + 1
+        val targetDay = date.day.coerceAtMost(daysInMonth(targetYear, targetMonth, system))
+        return CalendarDate(targetYear, targetMonth, targetDay)
+    }
+
+    fun plusYears(date: CalendarDate, years: Int, system: CalendarSystem): CalendarDate {
+        validate(date, system)
+        val targetYear = date.year + years
+        return CalendarDate(
+            targetYear,
+            date.month,
+            date.day.coerceAtMost(daysInMonth(targetYear, date.month, system)),
+        )
+    }
+
     fun isLeapYear(year: Int, system: CalendarSystem): Boolean = when (system) {
         CalendarSystem.GREGORIAN -> isGregorianLeapYear(year)
         CalendarSystem.PERSIAN -> isPersianLeapYear(year)
