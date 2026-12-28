@@ -62,6 +62,7 @@ class DateAndTimeViewModel @Inject constructor(
             CalendarSystem.valueOf(storedCalendar ?: CalendarSystem.GREGORIAN.name)
         }.getOrDefault(CalendarSystem.GREGORIAN)
         CalendarSystemProvider.current = calendarSystem
+        viewModelScope.launch { tasksPreferences.setCalendarSystem(calendarSystem) }
         updateCalendarSystemSummary()
         fullDateEnabled = preferences.getBoolean(R.string.p_always_display_full_date, false)
         refreshMorning()
