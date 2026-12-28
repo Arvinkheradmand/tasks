@@ -207,4 +207,8 @@
         <item quantity="one">%1$d کار</item>
         <item quantity="other">%1$d کارها</item>
     </plurals>
+    <string name="calendar_system">تقویم</string>
+    <string name="calendar_gregorian">میلادی</string>
+    <string name="calendar_persian">شمسی</string>
+    <string name="calendar_hijri">قمری محاسباتی</string>
 </resources>
