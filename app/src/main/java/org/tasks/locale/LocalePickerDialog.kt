@@ -50,16 +50,7 @@ class LocalePickerDialog : DialogFragment() {
         // Prefer an exact BCP-47 match (for example pt-BR over generic pt).
         // Fall back to the closest available locale only when the device locale
         // is not one of the app's explicitly supported variants.
-        val selectedIndex = locales.indexOfFirst {
-            it.toLanguageTag().equals(selectedLocale.toLanguageTag(), ignoreCase = true)
-        }.takeIf { it >= 0 } ?: locales.indexOfFirst {
-            it.language.equals(selectedLocale.language, ignoreCase = true) &&
-                it.script.equals(selectedLocale.script, ignoreCase = true) &&
-                it.country.equals(selectedLocale.country, ignoreCase = true)
-        }.takeIf { it >= 0 } ?: locales.indexOfFirst {
-            it.language.equals(selectedLocale.language, ignoreCase = true) &&
-                (it.script.isEmpty() || it.script.equals(selectedLocale.script, ignoreCase = true))
-        }
+        val selectedIndex = findSelectedLocaleIndex(locales, selectedLocale)
 
         return dialogBuilder.newDialog()
             .setTitle(R.string.app_language)
@@ -80,5 +71,27 @@ class LocalePickerDialog : DialogFragment() {
         const val REQUEST_KEY = "locale_picker_result"
 
         fun newLocalePickerDialog(): LocalePickerDialog = LocalePickerDialog()
+    }
+}
+
+
+internal fun findSelectedLocaleIndex(
+    locales: List<Locale>,
+    selectedLocale: Locale,
+): Int {
+    val exactTag = selectedLocale.toLanguageTag()
+    locales.indexOfFirst {
+        it.toLanguageTag().equals(exactTag, ignoreCase = true)
+    }.takeIf { it >= 0 }?.let { return it }
+
+    locales.indexOfFirst {
+        it.language.equals(selectedLocale.language, ignoreCase = true) &&
+            it.script.equals(selectedLocale.script, ignoreCase = true) &&
+            it.country.equals(selectedLocale.country, ignoreCase = true)
+    }.takeIf { it >= 0 }?.let { return it }
+
+    return locales.indexOfFirst {
+        it.language.equals(selectedLocale.language, ignoreCase = true) &&
+            (it.script.isEmpty() || it.script.equals(selectedLocale.script, ignoreCase = true))
     }
 }
