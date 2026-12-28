@@ -396,4 +396,8 @@
     <string name="widget_view_more_tasks">نمایش کارهای بیشتر</string>
     <string name="read_more">بیشتر بخوانید</string>
     <string name="shortcut_creation_failed">ایجاد میان‌بر ناموفق بود</string>
+
+    <string name="app_language">زبان برنامه</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">فارسی</string>
 </resources>
