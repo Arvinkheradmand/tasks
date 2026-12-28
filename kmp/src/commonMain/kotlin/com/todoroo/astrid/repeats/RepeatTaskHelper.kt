@@ -330,15 +330,19 @@ class RepeatTaskHelper @Inject constructor(
                 }
             }
 
-            val maxPeriods = if (yearly) 3_300 else 40_000
+            val maxPeriods = if (yearly) 10_000 else 40_000
             for (period in 0 until maxPeriods) {
                 val periodStart = try {
                     if (yearly) {
-                        CalendarDate(source.year + period * interval, 1, 1)
+                        val targetYear = source.year.toLong() + period.toLong() * interval.toLong()
+                        require(targetYear in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong())
+                        CalendarDate(targetYear.toInt(), 1, 1)
                     } else {
+                        val monthOffset = period.toLong() * interval.toLong()
+                        require(monthOffset in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong())
                         CalendarConverter.plusMonths(
                             CalendarDate(source.year, source.month, 1),
-                            period * interval,
+                            monthOffset.toInt(),
                             system,
                         )
                     }
@@ -358,7 +362,11 @@ class RepeatTaskHelper @Inject constructor(
                 val candidates = mutableListOf<CalendarDate>()
                 for (month in months) {
                     if (month !in 1..12) continue
-                    val length = CalendarConverter.daysInMonth(periodStart.year, month, system)
+                    val length = try {
+                        CalendarConverter.daysInMonth(periodStart.year, month, system)
+                    } catch (_: IllegalArgumentException) {
+                        return -1L
+                    }
                     val dayValues = when {
                         recur.byMonthDay.isNotEmpty() -> recur.byMonthDay.map { value ->
                             if (value > 0) value else length + value + 1
