@@ -6,6 +6,8 @@ import org.tasks.resources.getString
 import org.tasks.time.CalendarDateFormatter
 import org.tasks.time.CalendarSystem
 import org.tasks.time.CalendarSystemProvider
+import org.tasks.time.CalendarConverter
+import org.tasks.time.CalendarDate
 import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.ONE_DAY
@@ -70,7 +72,7 @@ class DateFormatter internal constructor(
         }
 
     fun fullDate(date: Long, style: DateStyle = DateStyle.LONG): String =
-        stripYear(formatDate(date, style), currentTimeMillis().year)
+        stripYear(formatDate(date, style), currentDisplayYear())
 
     fun fullDateTime(date: Long, style: DateStyle = DateStyle.LONG): String {
         val formatted = if (CalendarSystemProvider.current == CalendarSystem.GREGORIAN) {
@@ -78,7 +80,7 @@ class DateFormatter internal constructor(
         } else {
             "${formatDate(date, style)} ${time(date)}"
         }
-        return stripYear(formatted, currentTimeMillis().year)
+        return stripYear(formatted, currentDisplayYear())
     }
 
     private fun formatDate(date: Long, style: DateStyle): String {
@@ -130,6 +132,15 @@ class DateFormatter internal constructor(
         }
 
         return dayOfWeek(date, if (abbreviated) TextStyle.SHORT else TextStyle.FULL)
+    }
+
+    private fun currentDisplayYear(): Int {
+        val now = DateTime(currentTimeMillis())
+        val system = CalendarSystemProvider.current
+        return CalendarConverter.fromGregorian(
+            CalendarDate(now.year, now.monthOfYear, now.dayOfMonth),
+            system,
+        ).year
     }
 
     private fun stripYear(date: String, year: Int): String {
