@@ -27,7 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.tasks.time.CalendarConverter
@@ -71,6 +71,14 @@ fun CalendarSystemDatePicker(
         ),
         system,
     )
+    val selectedCalendarDate = state.selectedDateMillis?.let { millis ->
+        val selected = DateTime(millis, UTC)
+        CalendarConverter.fromGregorian(
+            CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
+            system,
+        )
+    }
+
     var displayedYear by remember(system) {
         mutableIntStateOf(initialCalendarDate.year)
     }
@@ -95,14 +103,6 @@ fun CalendarSystemDatePicker(
             displayedYear = converted.year
             displayedMonth = converted.month
         }
-    }
-
-    val selectedCalendarDate = state.selectedDateMillis?.let { millis ->
-        val selected = DateTime(millis, UTC)
-        CalendarConverter.fromGregorian(
-            CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
-            system,
-        )
     }
 
     val firstGregorian = CalendarConverter.toGregorian(
@@ -188,7 +188,7 @@ fun CalendarSystemDatePicker(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = yearInput,
-                    onValueChange = { yearInput = it.filter { char -> char.isDigit() || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
+                    onValueChange = { yearInput = it.filter { char -> char in '0'..'9' || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
                     label = { Text(yearLabel) },
                     modifier = Modifier.weight(1.5f),
                     singleLine = true,
