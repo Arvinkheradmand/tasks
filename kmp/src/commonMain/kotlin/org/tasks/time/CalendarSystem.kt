@@ -40,6 +40,8 @@ data class CalendarDate(
 object CalendarConverter {
     const val MIN_PERSIAN_YEAR = -60
     const val MAX_PERSIAN_YEAR = 3177
+    const val MIN_ISLAMIC_CIVIL_YEAR = 1
+    const val MAX_ISLAMIC_CIVIL_YEAR = 9665
     private const val MIN_GREGORIAN_YEAR = 1
     private const val MAX_GREGORIAN_YEAR = 9999
 
@@ -143,8 +145,11 @@ object CalendarConverter {
             CalendarSystem.PERSIAN -> require(year in MIN_PERSIAN_YEAR..MAX_PERSIAN_YEAR) {
                 "Persian year is outside the supported range ($MIN_PERSIAN_YEAR..$MAX_PERSIAN_YEAR)"
             }
-            CalendarSystem.ISLAMIC_CIVIL -> require(year in 1..10_000) {
-                "Islamic civil year is outside the supported range"
+            CalendarSystem.ISLAMIC_CIVIL -> require(
+                year in MIN_ISLAMIC_CIVIL_YEAR..MAX_ISLAMIC_CIVIL_YEAR
+            ) {
+                "Islamic civil year is outside the supported range " +
+                    "($MIN_ISLAMIC_CIVIL_YEAR..$MAX_ISLAMIC_CIVIL_YEAR)"
             }
         }
     }
