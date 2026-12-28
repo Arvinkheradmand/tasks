@@ -195,6 +195,10 @@ object CalendarConverter {
 
     private fun div(a: Int, b: Int): Int = floorDiv(a.toLong(), b.toLong()).toInt()
     private fun mod(a: Int, b: Int): Int = (a - div(a, b) * b)
-    private fun floorDiv(a: Long, b: Long): Long = Math.floorDiv(a, b)
+    private fun floorDiv(a: Long, b: Long): Long {
+        val quotient = a / b
+        val remainder = a % b
+        return if (remainder != 0L && (remainder < 0) != (b < 0)) quotient - 1 else quotient
+    }
     private fun ceilDiv(a: Long, b: Long): Long = -floorDiv(-a, b)
 }
