@@ -59,12 +59,15 @@ object CalendarConverter {
                 isPersianLeapYear(year) -> 30
                 else -> 29
             }
-            CalendarSystem.ISLAMIC_CIVIL ->
-                islamicToJdn(year, if (month == 12) 1 else month + 1, 1)
-                    .let { nextMonth ->
-                        if (month == 12) islamicToJdn(year + 1, 1, 1) - islamicToJdn(year, month, 1)
-                        else nextMonth - islamicToJdn(year, month, 1)
-                    }
+            CalendarSystem.ISLAMIC_CIVIL -> {
+                val monthStart = islamicToJdn(year, month, 1)
+                val nextMonthStart = if (month == 12) {
+                    islamicToJdn(year + 1, 1, 1)
+                } else {
+                    islamicToJdn(year, month + 1, 1)
+                }
+                (nextMonthStart - monthStart).toInt()
+            }
         }
     }
 
