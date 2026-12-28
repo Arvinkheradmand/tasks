@@ -35,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
@@ -97,7 +98,7 @@ class TasksApplication : Application(), Configuration.Provider {
                     ?: CalendarSystem.GREGORIAN.name
             )
         }.getOrDefault(CalendarSystem.GREGORIAN)
-        scope.launch { tasksPreferences.setCalendarSystem(CalendarSystemProvider.current) }
+        runBlocking { tasksPreferences.setCalendarSystem(CalendarSystemProvider.current) }
         buildSetup.setup()
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
