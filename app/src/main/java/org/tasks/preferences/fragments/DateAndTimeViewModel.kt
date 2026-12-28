@@ -11,6 +11,8 @@ import org.tasks.R
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.kmp.formatTime
 import org.tasks.preferences.Preferences
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.withMillisOfDay
 import javax.inject.Inject
@@ -22,6 +24,12 @@ class DateAndTimeViewModel @Inject constructor(
 ) : ViewModel() {
 
     var fullDateEnabled by mutableStateOf(false)
+        private set
+    var calendarSystem by mutableStateOf(CalendarSystem.GREGORIAN)
+        private set
+    var calendarSystemSummary by mutableStateOf(context.getString(R.string.calendar_gregorian))
+        private set
+    var showCalendarSystemDialog by mutableStateOf(false)
         private set
     var morningSummary by mutableStateOf("")
         private set
@@ -45,6 +53,12 @@ class DateAndTimeViewModel @Inject constructor(
     }
 
     fun refreshState() {
+        val storedCalendar = preferences.getStringValue(R.string.p_calendar_system)
+        calendarSystem = runCatching {
+            CalendarSystem.valueOf(storedCalendar ?: CalendarSystem.GREGORIAN.name)
+        }.getOrDefault(CalendarSystem.GREGORIAN)
+        CalendarSystemProvider.current = calendarSystem
+        updateCalendarSystemSummary()
         fullDateEnabled = preferences.getBoolean(R.string.p_always_display_full_date, false)
         refreshMorning()
         refreshAfternoon()
@@ -58,6 +72,32 @@ class DateAndTimeViewModel @Inject constructor(
         )
         autoDismissWidgetEnabled = preferences.getBoolean(
             R.string.p_auto_dismiss_datetime_widget, false,
+        )
+    }
+
+    fun openCalendarSystemDialog() {
+        showCalendarSystemDialog = true
+    }
+
+    fun dismissCalendarSystemDialog() {
+        showCalendarSystemDialog = false
+    }
+
+    fun updateCalendarSystem(system: CalendarSystem) {
+        preferences.setString(R.string.p_calendar_system, system.name)
+        calendarSystem = system
+        CalendarSystemProvider.current = system
+        updateCalendarSystemSummary()
+        showCalendarSystemDialog = false
+    }
+
+    private fun updateCalendarSystemSummary() {
+        calendarSystemSummary = context.getString(
+            when (calendarSystem) {
+                CalendarSystem.GREGORIAN -> R.string.calendar_gregorian
+                CalendarSystem.PERSIAN -> R.string.calendar_persian
+                CalendarSystem.ISLAMIC_CIVIL -> R.string.calendar_hijri
+            }
         )
     }
 
