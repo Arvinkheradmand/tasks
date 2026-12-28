@@ -49,7 +49,13 @@ fun CalendarSystemDatePicker(
     val system = CalendarSystemProvider.current
     val localeTag = currentLocaleTag()
     val language = localeTag.substringBefore('-').substringBefore('_').lowercase()
-    val weekStartIso = if (language in setOf("fa", "ar", "ur", "ps")) 6 else 1
+    val region = localeTag.substringAfterLast('-', "").uppercase()
+    val weekStartIso = when {
+        region in setOf("IR", "AF") || language in setOf("fa", "ps") -> 6
+        region in setOf("US", "CA", "JP", "KR", "IL", "SA", "AE", "EG", "IN", "BD", "PK", "TW", "HK") ||
+            language in setOf("ar", "ur", "hi", "bn", "ja", "ko", "he", "th") -> 7
+        else -> 1
+    }
 
     val initialMillis = state.selectedDateMillis ?: state.displayedMonthMillis
     val initialGregorian = DateTime(initialMillis, UTC)
@@ -147,9 +153,17 @@ fun CalendarSystemDatePicker(
             }
         }
 
-        val weekdayLabels = when {
-            weekStartIso == 6 && language == "fa" -> listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
-            weekStartIso == 6 -> listOf("س", "ح", "ن", "ث", "ر", "خ", "ج")
+        val weekdayLabels = when (weekStartIso) {
+            6 -> if (language == "fa") {
+                listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
+            } else {
+                listOf("س", "ح", "ن", "ث", "ر", "خ", "ج")
+            }
+            7 -> when (language) {
+                "ar" -> listOf("ح", "ن", "ث", "ر", "خ", "ج", "س")
+                "fa" -> listOf("ی", "د", "س", "چ", "پ", "ج", "ش")
+                else -> listOf("S", "M", "T", "W", "T", "F", "S")
+            }
             else -> listOf("M", "T", "W", "T", "F", "S", "S")
         }
         Row(modifier = Modifier.fillMaxWidth()) {
