@@ -198,11 +198,11 @@ fun CalendarSystemDatePicker(
                     label = { Text(yearLabel) },
                     modifier = Modifier.weight(1.5f),
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberSigned),
                 )
                 OutlinedTextField(
                     value = monthInput,
-                    onValueChange = { monthInput = it.filter { char -> char.isDigit() || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
+                    onValueChange = { monthInput = it.filter { char -> char in '0'..'9' || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
                     label = { Text(monthLabel) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
