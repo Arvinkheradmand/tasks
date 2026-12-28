@@ -224,9 +224,8 @@ class RepeatTaskHelper @Inject constructor(
             recur: Recur,
             yearly: Boolean,
         ): Long {
-            if (recur.byYearDay.isNotEmpty() || recur.byWeekNo.isNotEmpty() ||
-                recur.byHour.isNotEmpty() || recur.byMinute.isNotEmpty() ||
-                recur.bySecond.isNotEmpty()
+            if (recur.byWeekNo.isNotEmpty() || recur.byHour.isNotEmpty() ||
+                recur.byMinute.isNotEmpty() || recur.bySecond.isNotEmpty()
             ) {
                 return invokeRecurrence(recur, original, hasDueTime)
             }
@@ -349,7 +348,7 @@ class RepeatTaskHelper @Inject constructor(
                 }
                 val months = when {
                     yearly && recur.byMonth.isNotEmpty() -> recur.byMonth.distinct().sorted()
-                    yearly && (recur.byMonthDay.isNotEmpty() || recur.byDay.isNotEmpty()) -> (1..12).toList()
+                    yearly && (recur.byYearDay.isNotEmpty() || recur.byMonthDay.isNotEmpty() || recur.byDay.isNotEmpty()) -> (1..12).toList()
                     yearly -> listOf(source.month)
                     else -> listOf(periodStart.month)
                 }
@@ -358,30 +357,58 @@ class RepeatTaskHelper @Inject constructor(
                 }
 
                 val candidates = mutableListOf<CalendarDate>()
-                for (month in months) {
-                    if (month !in 1..12) continue
-                    val length = try {
-                        CalendarConverter.daysInMonth(periodStart.year, month, system)
-                    } catch (_: IllegalArgumentException) {
-                        return -1L
+                if (yearly && recur.byYearDay.isNotEmpty()) {
+                    val yearLength = (1..12).sumOf {
+                        CalendarConverter.daysInMonth(periodStart.year, it, system)
                     }
-                    val dayValues = when {
-                        recur.byMonthDay.isNotEmpty() -> recur.byMonthDay.map { value ->
-                            if (value > 0) value.coerceAtMost(length) else length + value + 1
+                    recur.byYearDay.distinct().forEach { value ->
+                        val ordinal = if (value > 0) value else yearLength + value + 1
+                        if (ordinal !in 1..yearLength) return@forEach
+                        var remaining = ordinal
+                        var month = 1
+                        while (month <= 12) {
+                            val length = CalendarConverter.daysInMonth(periodStart.year, month, system)
+                            if (remaining <= length) break
+                            remaining -= length
+                            month++
                         }
-                        recur.byDay.isNotEmpty() -> (1..length).toList()
-                        else -> listOf(source.day.coerceAtMost(length))
-                    }
-                    for (day in dayValues.distinct()) {
-                        if (day !in 1..length) continue
-                        val candidate = CalendarDate(periodStart.year, month, day)
-                        if (!matchesMonthDay(candidate)) continue
-                        val weekdayMatches = if (yearly && recur.byMonth.isEmpty()) {
+                        if (month !in 1..12) return@forEach
+                        if (recur.byMonth.isNotEmpty() && month !in recur.byMonth) return@forEach
+                        val candidate = CalendarDate(periodStart.year, month, remaining)
+                        if (!matchesMonthDay(candidate)) return@forEach
+                        val weekdayMatches = if (recur.byMonth.isEmpty()) {
                             matchesYearWeekday(candidate)
                         } else {
                             matchesMonthWeekday(candidate)
                         }
                         if (weekdayMatches) candidates += candidate
+                    }
+                } else {
+                    for (month in months) {
+                        if (month !in 1..12) continue
+                        val length = try {
+                            CalendarConverter.daysInMonth(periodStart.year, month, system)
+                        } catch (_: IllegalArgumentException) {
+                            return -1L
+                        }
+                        val dayValues = when {
+                            recur.byMonthDay.isNotEmpty() -> recur.byMonthDay.map { value ->
+                                if (value > 0) value.coerceAtMost(length) else length + value + 1
+                            }
+                            recur.byDay.isNotEmpty() -> (1..length).toList()
+                            else -> listOf(source.day.coerceAtMost(length))
+                        }
+                        for (day in dayValues.distinct()) {
+                            if (day !in 1..length) continue
+                            val candidate = CalendarDate(periodStart.year, month, day)
+                            if (!matchesMonthDay(candidate)) continue
+                            val weekdayMatches = if (yearly && recur.byMonth.isEmpty()) {
+                                matchesYearWeekday(candidate)
+                            } else {
+                                matchesMonthWeekday(candidate)
+                            }
+                            if (weekdayMatches) candidates += candidate
+                        }
                     }
                 }
 
