@@ -19,6 +19,7 @@ import org.tasks.dialogs.ThemePickerDialog
 import org.tasks.filters.FilterPreferenceCodec
 import org.tasks.injection.ApplicationScope
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.themes.BaseTheme
 import org.tasks.themes.ThemeColor
 import org.tasks.themes.ThemeColor.getLauncherColor
@@ -31,6 +32,7 @@ class LookAndFeelHiltViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferences: Preferences,
     private val inventory: Inventory,
+    tasksPreferences: TasksPreferences,
     private val locale: Locale,
     platformConfiguration: PlatformConfiguration,
     refreshBroadcaster: RefreshBroadcaster,
@@ -42,6 +44,7 @@ class LookAndFeelHiltViewModel @Inject constructor(
     refreshBroadcaster = refreshBroadcaster,
     persistenceScope = persistenceScope,
     filterCodec = filterCodec,
+    tasksPreferences = tasksPreferences,
 ) {
     private var currentThemeBaseIndex by mutableIntStateOf(preferences.themeBase)
 
