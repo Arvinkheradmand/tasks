@@ -13,18 +13,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.tasks.time.CalendarConverter
 import org.tasks.time.CalendarDate
@@ -73,6 +77,13 @@ fun CalendarSystemDatePicker(
     var displayedMonth by remember(system) {
         mutableIntStateOf(initialCalendarDate.month)
     }
+    var inputMode by remember(system) { mutableStateOf(false) }
+    var yearInput by remember(displayedYear) { mutableStateOf(displayedYear.toString()) }
+    var monthInput by remember(displayedMonth) { mutableStateOf(displayedMonth.toString()) }
+    var dayInput by remember(selectedCalendarDate) {
+        mutableStateOf((selectedCalendarDate?.day ?: 1).toString())
+    }
+    var inputError by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.selectedDateMillis, system) {
         state.selectedDateMillis?.let { millis ->
@@ -153,6 +164,114 @@ fun CalendarSystemDatePicker(
             }
         }
 
+        val inputButtonLabel = when (language) {
+            "fa" -> if (inputMode) "نمایش تقویم" else "ورود مستقیم تاریخ"
+            "ar" -> if (inputMode) "عرض التقويم" else "إدخال التاريخ"
+            else -> if (inputMode) "Show calendar" else "Enter date"
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = {
+                inputMode = !inputMode
+                inputError = false
+                yearInput = displayedYear.toString()
+                monthInput = displayedMonth.toString()
+                dayInput = (selectedCalendarDate?.day ?: 1).toString()
+            }) {
+                Text(inputButtonLabel)
+            }
+        }
+
+        if (inputMode) {
+            val yearLabel = when (language) { "fa" -> "سال"; "ar" -> "السنة"; else -> "Year" }
+            val monthLabel = when (language) { "fa" -> "ماه"; "ar" -> "الشهر"; else -> "Month" }
+            val dayLabel = when (language) { "fa" -> "روز"; "ar" -> "اليوم"; else -> "Day" }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = yearInput,
+                    onValueChange = { yearInput = it.filter { char -> char.isDigit() || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
+                    label = { Text(yearLabel) },
+                    modifier = Modifier.weight(1.5f),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                OutlinedTextField(
+                    value = monthInput,
+                    onValueChange = { monthInput = it.filter { char -> char.isDigit() || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
+                    label = { Text(monthLabel) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                OutlinedTextField(
+                    value = dayInput,
+                    onValueChange = { dayInput = it.filter { char -> char.isDigit() || char in "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩" } },
+                    label = { Text(dayLabel) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
+            if (inputError) {
+                Text(
+                    text = when (language) {
+                        "fa" -> "این تاریخ در تقویم انتخاب‌شده معتبر نیست."
+                        "ar" -> "التاريخ غير صالح في التقويم المحدد."
+                        else -> "This date is invalid in the selected calendar."
+                    },
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = {
+                    inputMode = false
+                    inputError = false
+                }) {
+                    Text(when (language) { "fa" -> "انصراف"; "ar" -> "إلغاء"; else -> "Cancel" })
+                }
+                TextButton(onClick = {
+                    fun parseDigits(value: String): Int? {
+                        val normalized = value.map { char ->
+                            when (char) {
+                                in '۰'..'۹' -> ('0'.code + (char.code - '۰'.code)).toChar()
+                                in '٠'..'٩' -> ('0'.code + (char.code - '٠'.code)).toChar()
+                                else -> char
+                            }
+                        }.joinToString("")
+                        return normalized.toIntOrNull()
+                    }
+                    val enteredYear = parseDigits(yearInput)
+                    val enteredMonth = parseDigits(monthInput)
+                    val enteredDay = parseDigits(dayInput)
+                    try {
+                        require(enteredYear != null && enteredMonth != null && enteredDay != null)
+                        val entered = CalendarDate(enteredYear, enteredMonth, enteredDay)
+                        val gregorian = CalendarConverter.toGregorian(entered, system)
+                        val selectedMillis = DateTime(
+                            gregorian.year,
+                            gregorian.month,
+                            gregorian.day,
+                            timeZone = UTC,
+                        ).millis
+                        state.selectedDateMillis = selectedMillis
+                        state.displayedMonthMillis = DateTime(
+                            gregorian.year,
+                            gregorian.month,
+                            1,
+                            timeZone = UTC,
+                        ).millis
+                        displayedYear = entered.year
+                        displayedMonth = entered.month
+                        inputError = false
+                        inputMode = false
+                    } catch (_: IllegalArgumentException) {
+                        inputError = true
+                    }
+                }) {
+                    Text(when (language) { "fa" -> "اعمال"; "ar" -> "تطبيق"; else -> "Apply" })
+                }
+            }
+        } else {
         val weekdayLabels = when (weekStartIso) {
             6 -> if (language == "fa") {
                 listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
@@ -231,6 +350,7 @@ fun CalendarSystemDatePicker(
                     }
                 }
             }
+        }
         }
     }
 }
