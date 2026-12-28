@@ -46,11 +46,13 @@ object CalendarConverter {
     fun fromGregorian(date: CalendarDate, system: CalendarSystem): CalendarDate {
         validateGregorian(date)
         val jdn = gregorianToJdn(date.year, date.month, date.day)
-        return when (system) {
+        val result = when (system) {
             CalendarSystem.GREGORIAN -> date
             CalendarSystem.PERSIAN -> persianFromJdn(jdn)
             CalendarSystem.ISLAMIC_CIVIL -> islamicFromJdn(jdn)
         }
+        validateYear(result.year, system)
+        return result
     }
 
     fun toGregorian(date: CalendarDate, system: CalendarSystem): CalendarDate {
@@ -126,9 +128,10 @@ object CalendarConverter {
     fun isLeapYear(year: Int, system: CalendarSystem): Boolean {
         validateYear(year, system)
         return when (system) {
-        CalendarSystem.GREGORIAN -> isGregorianLeapYear(year)
-        CalendarSystem.PERSIAN -> isPersianLeapYear(year)
-        CalendarSystem.ISLAMIC_CIVIL -> floorDiv(11L * year + 14, 30) != floorDiv(11L * (year - 1) + 14, 30)
+            CalendarSystem.GREGORIAN -> isGregorianLeapYear(year)
+            CalendarSystem.PERSIAN -> isPersianLeapYear(year)
+            CalendarSystem.ISLAMIC_CIVIL ->
+                floorDiv(11L * year + 14, 30) != floorDiv(11L * (year - 1) + 14, 30)
         }
     }
 
