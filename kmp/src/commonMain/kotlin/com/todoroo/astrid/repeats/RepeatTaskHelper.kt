@@ -158,17 +158,13 @@ class RepeatTaskHelper @Inject constructor(
                     handleSubdayRepeat(original, rrule)
                 rrule.frequency == Frequency.WEEKLY && rrule.byDay.isNotEmpty() && repeatAfterCompletion ->
                     handleWeeklyRepeatAfterComplete(rrule, original, task.hasDueTime())
-                rrule.frequency == Frequency.MONTHLY && rrule.byDay.isEmpty() ->
-                    if (CalendarSystemProvider.current != CalendarSystem.GREGORIAN &&
-                        rrule.byMonth.isEmpty()
-                    ) {
-                        handleCalendarMonthlyRepeat(original, task.hasDueTime(), rrule)
-                    } else {
-                        handleMonthlyRepeat(original, task.hasDueTime(), rrule)
-                    }
+                rrule.frequency == Frequency.MONTHLY &&
+                    CalendarSystemProvider.current != CalendarSystem.GREGORIAN ->
+                    handleCalendarMonthlyRepeat(original, task.hasDueTime(), rrule)
+                rrule.frequency == Frequency.MONTHLY ->
+                    handleMonthlyRepeat(original, task.hasDueTime(), rrule)
                 rrule.frequency == Frequency.YEARLY &&
-                    CalendarSystemProvider.current != CalendarSystem.GREGORIAN &&
-                    rrule.byMonth.isEmpty() && rrule.byDay.isEmpty() && rrule.byMonthDay.isEmpty() ->
+                    CalendarSystemProvider.current != CalendarSystem.GREGORIAN ->
                     handleCalendarYearlyRepeat(original, task.hasDueTime(), rrule)
                 else ->
                     invokeRecurrence(rrule, original, task.hasDueTime())
