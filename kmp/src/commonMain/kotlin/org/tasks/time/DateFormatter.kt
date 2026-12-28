@@ -3,6 +3,10 @@ package org.tasks.kmp.org.tasks.time
 import kotlin.concurrent.Volatile
 import org.tasks.data.entity.Task.Companion.hasDueTime
 import org.tasks.resources.getString
+import org.tasks.time.CalendarDateFormatter
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
+import org.tasks.time.DateTime
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.ONE_DAY
 import org.tasks.time.plusDays
@@ -66,10 +70,31 @@ class DateFormatter internal constructor(
         }
 
     fun fullDate(date: Long, style: DateStyle = DateStyle.LONG): String =
-        stripYear(platform.date(date, style), currentTimeMillis().year)
+        stripYear(formatDate(date, style), currentTimeMillis().year)
 
-    fun fullDateTime(date: Long, style: DateStyle = DateStyle.LONG): String =
-        stripYear(platform.fullDateTime(date, is24HourFormat, style), currentTimeMillis().year)
+    fun fullDateTime(date: Long, style: DateStyle = DateStyle.LONG): String {
+        val formatted = if (CalendarSystemProvider.current == CalendarSystem.GREGORIAN) {
+            platform.fullDateTime(date, is24HourFormat, style)
+        } else {
+            "${formatDate(date, style)} ${time(date)}"
+        }
+        return stripYear(formatted, currentTimeMillis().year)
+    }
+
+    private fun formatDate(date: Long, style: DateStyle): String {
+        val system = CalendarSystemProvider.current
+        return if (system == CalendarSystem.GREGORIAN) {
+            platform.date(date, style)
+        } else {
+            CalendarDateFormatter.format(
+                timestamp = date,
+                style = style,
+                system = system,
+                localeTag = currentLocaleTag(),
+                weekday = platform::dayOfWeek,
+            )
+        }
+    }
 
     fun time(date: Long): String = platform.time(date, is24HourFormat)
 
@@ -130,6 +155,7 @@ class DateFormatter internal constructor(
 
     private class Cache(
         val localeTag: String,
+        val calendarSystem: CalendarSystem,
         val formatters: Map<Boolean, DateFormatter>,
     )
 
@@ -139,7 +165,10 @@ class DateFormatter internal constructor(
 
         fun cachedOrNull(is24HourFormat: Boolean): DateFormatter? =
             cache
-                ?.takeIf { it.localeTag == currentLocaleTag() }
+                ?.takeIf {
+                it.localeTag == currentLocaleTag() &&
+                    it.calendarSystem == CalendarSystemProvider.current
+            }
                 ?.formatters
                 ?.get(is24HourFormat)
 
@@ -148,8 +177,12 @@ class DateFormatter internal constructor(
             val formatter =
                 DateFormatter(RelativeDayStrings.load(), PlatformDateFormatter(), is24HourFormat)
             val localeTag = currentLocaleTag()
-            val existing = cache?.takeIf { it.localeTag == localeTag }?.formatters.orEmpty()
-            cache = Cache(localeTag, existing + (is24HourFormat to formatter))
+            val calendarSystem = CalendarSystemProvider.current
+            val existing = cache
+                ?.takeIf { it.localeTag == localeTag && it.calendarSystem == calendarSystem }
+                ?.formatters
+                .orEmpty()
+            cache = Cache(localeTag, calendarSystem, existing + (is24HourFormat to formatter))
             return formatter
         }
     }
