@@ -10,6 +10,10 @@ internal object CalendarDateFormatter {
         "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
         "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
     )
+    private val persianMonthsEnglish = listOf(
+        "Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar",
+        "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand",
+    )
     private val hijriPersianMonths = listOf(
         "محرم", "صفر", "ربیع‌الاول", "ربیع‌الثانی", "جمادی‌الاول",
         "جمادی‌الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذی‌القعده", "ذی‌الحجه",
@@ -23,6 +27,25 @@ internal object CalendarDateFormatter {
         "Jumada al-Thani", "Rajab", "Sha'ban", "Ramadan", "Shawwal",
         "Dhu al-Qadah", "Dhu al-Hijjah",
     )
+
+    fun monthLabel(month: Int, system: CalendarSystem, localeTag: String): String {
+        val language = localeTag.substringBefore('-').substringBefore('_').lowercase()
+        val names = when (system) {
+            CalendarSystem.GREGORIAN -> emptyList()
+            CalendarSystem.PERSIAN -> when (language) {
+                "fa" -> persianMonths
+                "en" -> persianMonthsEnglish
+                else -> emptyList()
+            }
+            CalendarSystem.ISLAMIC_CIVIL -> when (language) {
+                "fa" -> hijriPersianMonths
+                "ar", "ur", "ps" -> hijriArabicMonths
+                "en" -> hijriEnglishMonths
+                else -> emptyList()
+            }
+        }
+        return names.getOrNull(month - 1) ?: localizeDigits(month.toString().padStart(2, '0'), language)
+    }
 
     fun format(
         timestamp: Long,
@@ -39,12 +62,9 @@ internal object CalendarDateFormatter {
         val language = localeTag.substringBefore('-').substringBefore('_').lowercase()
         val monthName = when (system) {
             CalendarSystem.GREGORIAN -> ""
-            CalendarSystem.PERSIAN -> persianMonths[converted.month - 1]
+            CalendarSystem.PERSIAN -> monthLabel(converted.month, system, localeTag)
             CalendarSystem.ISLAMIC_CIVIL -> when (language) {
-                "fa" -> hijriPersianMonths[converted.month - 1]
-                "ar", "ur", "ps" -> hijriArabicMonths[converted.month - 1]
-                "en" -> hijriEnglishMonths[converted.month - 1]
-                else -> ""
+                else -> monthLabel(converted.month, system, localeTag)
             }
         }
         val year = localizeDigits(converted.year.toString(), language)
@@ -62,7 +82,7 @@ internal object CalendarDateFormatter {
         }
     }
 
-    private fun localizeDigits(value: String, language: String): String {
+    internal fun localizeDigits(value: String, language: String): String {
         val digits = when (language) {
             "fa" -> "۰۱۲۳۴۵۶۷۸۹"
             "ar", "ur", "ps" -> "٠١٢٣٤٥٦٧٨٩"
