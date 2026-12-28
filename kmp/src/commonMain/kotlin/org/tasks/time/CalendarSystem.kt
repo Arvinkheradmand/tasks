@@ -178,7 +178,7 @@ object CalendarConverter {
     }
 
     private fun islamicToJdn(year: Int, month: Int, day: Int): Long =
-        1_948_440L + day + (59L * (month - 1) + 1) / 2 +
+        1_948_439L + day + (59L * (month - 1) + 1) / 2 +
             354L * (year - 1) + floorDiv(3L + 11L * year, 30)
 
     private fun islamicFromJdn(jdn: Long): CalendarDate {
