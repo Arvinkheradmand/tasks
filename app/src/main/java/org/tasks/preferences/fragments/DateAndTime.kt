@@ -3,6 +3,7 @@ package org.tasks.preferences.fragments
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,6 +20,7 @@ import org.tasks.dialogs.MyTimePickerDialog.Companion.newTimePicker
 import org.tasks.extensions.Context.toast
 import org.tasks.preferences.BasePreferences
 import org.tasks.themes.Theme
+import org.tasks.time.CalendarSystem
 import org.tasks.time.DateTime
 import org.tasks.time.withMillisOfDay
 import javax.inject.Inject
@@ -78,6 +80,8 @@ class DateAndTime : Fragment() {
     ) = content {
         SettingsTheme(theme) {
             DateAndTimeScreen(
+                calendarSystemSummary = viewModel.calendarSystemSummary,
+                onCalendarSystem = { viewModel.openCalendarSystemDialog() },
                 fullDateEnabled = viewModel.fullDateEnabled,
                 morningSummary = viewModel.morningSummary,
                 afternoonSummary = viewModel.afternoonSummary,
@@ -120,6 +124,37 @@ class DateAndTime : Fragment() {
                 onAutoDismissEdit = { viewModel.updateAutoDismissEdit(it) },
                 onAutoDismissWidget = { viewModel.updateAutoDismissWidget(it) },
             )
+
+            if (viewModel.showCalendarSystemDialog) {
+                AlertDialog(
+                    onDismissRequest = { viewModel.dismissCalendarSystemDialog() },
+                    title = { Text(stringResource(R.string.calendar_system)) },
+                    text = {
+                        Column {
+                            CalendarSystem.entries.forEach { system ->
+                                val label = when (system) {
+                                    CalendarSystem.GREGORIAN -> R.string.calendar_gregorian
+                                    CalendarSystem.PERSIAN -> R.string.calendar_persian
+                                    CalendarSystem.ISLAMIC_CIVIL -> R.string.calendar_hijri
+                                }
+                                TextButton(
+                                    onClick = { viewModel.updateCalendarSystem(system) },
+                                ) {
+                                    Text(
+                                        text = (if (viewModel.calendarSystem == system) "✓ " else "") +
+                                            getString(label)
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { viewModel.dismissCalendarSystemDialog() }) {
+                            Text(stringResource(R.string.ok))
+                        }
+                    },
+                )
+            }
 
             if (viewModel.showAutoDismissInfo) {
                 AlertDialog(
