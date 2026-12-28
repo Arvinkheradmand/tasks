@@ -43,6 +43,8 @@ import org.tasks.compose.PlatformBackHandler
 import org.tasks.compose.TasksModalBottomSheet
 import org.tasks.previews.PREVIEW_NIGHT_MODE
 import org.tasks.themes.TasksTheme
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.time.plusDays
 import org.tasks.time.startOfDay
@@ -78,20 +80,28 @@ fun DatePickerBottomSheet(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState()),
             ) {
-                DatePicker(
-                    state = state,
-                    showModeToggle = false,
-                    title = {},
-                    colors = DatePickerDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    headline = {
-                        DatePickerShortcuts(
-                            dateShortcuts = dateShortcuts,
-                            timeShortcuts = timeShortcuts,
-                        )
-                    },
-                )
+                if (CalendarSystemProvider.current == CalendarSystem.GREGORIAN) {
+                    DatePicker(
+                        state = state,
+                        showModeToggle = false,
+                        title = {},
+                        colors = DatePickerDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                        headline = {
+                            DatePickerShortcuts(
+                                dateShortcuts = dateShortcuts,
+                                timeShortcuts = timeShortcuts,
+                            )
+                        },
+                    )
+                } else {
+                    CalendarSystemDatePicker(state = state)
+                    DatePickerShortcuts(
+                        dateShortcuts = dateShortcuts,
+                        timeShortcuts = timeShortcuts,
+                    )
+                }
                 if (showButtons) {
                     Spacer(modifier = Modifier.height(56.dp))
                 }
@@ -110,25 +120,27 @@ fun DatePickerBottomSheet(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        IconButton(
-                            onClick = {
-                                state.displayMode = if (state.displayMode == DisplayMode.Input) {
-                                    DisplayMode.Picker
-                                } else {
-                                    DisplayMode.Input
-                                }
-                                setDisplayMode(state.displayMode)
-                            },
-                        ) {
-                            SymbolIcon(
-                                name = if (state.displayMode == DisplayMode.Input) {
-                                    TasksIcons.CALENDAR_MONTH
-                                } else {
-                                    TasksIcons.KEYBOARD
+                        if (CalendarSystemProvider.current == CalendarSystem.GREGORIAN) {
+                            IconButton(
+                                onClick = {
+                                    state.displayMode = if (state.displayMode == DisplayMode.Input) {
+                                        DisplayMode.Picker
+                                    } else {
+                                        DisplayMode.Input
+                                    }
+                                    setDisplayMode(state.displayMode)
                                 },
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
+                            ) {
+                                SymbolIcon(
+                                    name = if (state.displayMode == DisplayMode.Input) {
+                                        TasksIcons.CALENDAR_MONTH
+                                    } else {
+                                        TasksIcons.KEYBOARD
+                                    },
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(
