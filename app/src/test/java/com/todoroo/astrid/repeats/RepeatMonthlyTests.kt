@@ -5,9 +5,40 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.tasks.makers.TaskMaker.COMPLETION_TIME
+import org.tasks.time.CalendarConverter
+import org.tasks.time.CalendarDate
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTime
 
 class RepeatMonthlyTests : RepeatTests() {
+    @Test
+    fun monthlyRecurrenceUsesPersianMonthLengths() {
+        val previous = CalendarSystemProvider.current
+        try {
+            CalendarSystemProvider.current = CalendarSystem.PERSIAN
+            val start = CalendarConverter.toGregorian(
+                CalendarDate(1403, 6, 31),
+                CalendarSystem.PERSIAN,
+            )
+            val expected = CalendarConverter.toGregorian(
+                CalendarDate(1403, 7, 30),
+                CalendarSystem.PERSIAN,
+            )
+            val task = newFromDue(
+                "FREQ=MONTHLY;INTERVAL=1",
+                newDayTime(start.year, start.month, start.day, 9, 15),
+            )
+
+            assertEquals(
+                newDayTime(expected.year, expected.month, expected.day, 9, 15),
+                calculateNextDueDate(task),
+            )
+        } finally {
+            CalendarSystemProvider.current = previous
+        }
+    }
+
     @Test
     fun testRepeatMonthlyFromDueDate() {
         val task = newFromDue("FREQ=MONTHLY;INTERVAL=3", newDayTime(2016, 8, 28, 1, 44))
