@@ -20,6 +20,7 @@ The Persian and Islamic civil algorithms are implemented in shared Kotlin code. 
 - Month/year arithmetic clamps the day to the last valid day in the destination month (for example, Persian Esfand 30 to Esfand 29 in a non-leap year).
 - The alternate-calendar picker supports month navigation and manual year/month/day entry with Latin, Persian, and Arabic-Indic digits.
 - Locale-sensitive week starts are applied to the picker grid.
+- Calendar selection is persisted through shared multiplatform preferences and restored at Android, desktop, and iOS startup. Android exposes it in Date and Time settings; desktop and iOS expose it in the shared Look and Feel settings.
 - Calendar selection changes display and date entry only; stored task timestamps are not rewritten.
 
 ## Regression tests
