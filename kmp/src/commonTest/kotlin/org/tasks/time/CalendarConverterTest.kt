@@ -58,6 +58,34 @@ class CalendarConverterTest {
     }
 
     @Test
+    fun monthAndYearArithmeticUsesSelectedCalendarAndClampsInvalidDays() {
+        assertEquals(
+            CalendarDate(1403, 7, 30),
+            CalendarConverter.plusMonths(
+                CalendarDate(1403, 6, 31),
+                1,
+                CalendarSystem.PERSIAN,
+            ),
+        )
+        assertEquals(
+            CalendarDate(1404, 12, 29),
+            CalendarConverter.plusYears(
+                CalendarDate(1403, 12, 30),
+                1,
+                CalendarSystem.PERSIAN,
+            ),
+        )
+        assertEquals(
+            CalendarDate(1446, 12, 29),
+            CalendarConverter.plusYears(
+                CalendarDate(1445, 12, 30),
+                1,
+                CalendarSystem.ISLAMIC_CIVIL,
+            ),
+        )
+    }
+
+    @Test
     fun gregorianConversionIsIdentity() {
         val date = CalendarDate(2026, 12, 28)
         assertEquals(date, CalendarConverter.fromGregorian(date, CalendarSystem.GREGORIAN))
