@@ -272,7 +272,7 @@ class RepeatTaskHelper @Inject constructor(
                 gregorian.day,
                 timeZone = original.timeZone,
             ).withMillisOfDay(original.millisOfDay)
-            val until = recur.until?.let { it.toDateTime().endOfDay().millis }
+            val until = recurrenceUntilMillis(recur.until)
             if (until != null && next.millis > until) return -1
             return if (hasDueTime) {
                 createDueDate(Task.URGENCY_SPECIFIC_DAY_TIME, next.millis)
