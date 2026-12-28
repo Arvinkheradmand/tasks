@@ -365,7 +365,7 @@ class RepeatTaskHelper @Inject constructor(
                     }
                     val dayValues = when {
                         recur.byMonthDay.isNotEmpty() -> recur.byMonthDay.map { value ->
-                            if (value > 0) value else length + value + 1
+                            if (value > 0) value.coerceAtMost(length) else length + value + 1
                         }
                         recur.byDay.isNotEmpty() -> (1..length).toList()
                         else -> listOf(source.day.coerceAtMost(length))
