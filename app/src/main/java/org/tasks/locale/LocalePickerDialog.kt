@@ -24,7 +24,11 @@ class LocalePickerDialog : DialogFragment() {
             var event = parser.eventType
             while (event != XmlPullParser.END_DOCUMENT) {
                 if (event == XmlPullParser.START_TAG && parser.name == "locale") {
-                    locales.add(Locale.forLanguageTag(parser.getAttributeValue(0)))
+                    locales.add(
+                        Locale.forLanguageTag(
+                            parser.getAttributeValue("http://schemas.android.com/apk/res/android", "name")
+                        )
+                    )
                 }
                 event = parser.next()
             }
@@ -43,9 +47,18 @@ class LocalePickerDialog : DialogFragment() {
         } else {
             resources.configuration.locales[0]
         }
+        // Prefer an exact BCP-47 match (for example pt-BR over generic pt).
+        // Fall back to the closest available locale only when the device locale
+        // is not one of the app's explicitly supported variants.
         val selectedIndex = locales.indexOfFirst {
-            it.language == selectedLocale.language &&
-                (it.country == selectedLocale.country || it.country.isEmpty())
+            it.toLanguageTag().equals(selectedLocale.toLanguageTag(), ignoreCase = true)
+        }.takeIf { it >= 0 } ?: locales.indexOfFirst {
+            it.language.equals(selectedLocale.language, ignoreCase = true) &&
+                it.script.equals(selectedLocale.script, ignoreCase = true) &&
+                it.country.equals(selectedLocale.country, ignoreCase = true)
+        }.takeIf { it >= 0 } ?: locales.indexOfFirst {
+            it.language.equals(selectedLocale.language, ignoreCase = true) &&
+                (it.script.isEmpty() || it.script.equals(selectedLocale.script, ignoreCase = true))
         }
 
         return dialogBuilder.newDialog()
