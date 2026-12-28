@@ -306,7 +306,9 @@ class RepeatTaskHelper @Inject constructor(
             fun matchesYearWeekday(date: CalendarDate): Boolean {
                 if (recur.byDay.isEmpty()) return true
                 val dayOfWeek = weekday(date)
-                val yearLength = if (CalendarConverter.isLeapYear(date.year, system)) 366 else 365
+                val yearLength = (1..12).sumOf {
+                    CalendarConverter.daysInMonth(date.year, it, system)
+                }
                 val dayOfYear = (1..date.month - 1).sumOf {
                     CalendarConverter.daysInMonth(date.year, it, system)
                 } + date.day
