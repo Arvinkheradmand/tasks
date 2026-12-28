@@ -217,14 +217,26 @@ object CalendarConverter {
     private fun persianFromJdn(jdn: Long): CalendarDate {
         val gregorian = jdnToGregorian(jdn)
         var year = gregorian.year - 621
+        if (year > MAX_PERSIAN_YEAR) {
+            val lastStart = persianYearStart(MAX_PERSIAN_YEAR)
+            val lastStartJdn = gregorianToJdn(MAX_PERSIAN_YEAR + 621, 3, lastStart.march)
+            val lastYearLength = if (lastStart.leap == 0) 366 else 365
+            require(jdn < lastStartJdn + lastYearLength) {
+                "Gregorian date is beyond the supported Persian conversion range"
+            }
+            year = MAX_PERSIAN_YEAR
+        }
         var start = persianYearStart(year)
-        var startJdn = gregorianToJdn(gregorian.year, 3, start.march)
+        var startJdn = gregorianToJdn(year + 621, 3, start.march)
         var dayOfYear = (jdn - startJdn).toInt()
         if (dayOfYear < 0) {
             year--
             start = persianYearStart(year)
-            startJdn = gregorianToJdn(gregorian.year - 1, 3, start.march)
+            startJdn = gregorianToJdn(year + 621, 3, start.march)
             dayOfYear = (jdn - startJdn).toInt()
+        }
+        require(dayOfYear in 0..365) {
+            "Gregorian date is outside the supported Persian conversion range"
         }
         val month: Int
         val day: Int
