@@ -25,8 +25,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.themes.BaseTheme
+import org.tasks.time.CalendarSystem
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.color
+import tasks.kmp.generated.resources.calendar_system
+import tasks.kmp.generated.resources.calendar_gregorian
+import tasks.kmp.generated.resources.calendar_persian
+import tasks.kmp.generated.resources.calendar_hijri
 import tasks.kmp.generated.resources.language
 import tasks.kmp.generated.resources.launcher_icon
 import tasks.kmp.generated.resources.markdown
@@ -63,6 +68,8 @@ fun LookAndFeelScreen(
     openLastViewedList: Boolean,
     defaultFilterName: String,
     localeName: String,
+    calendarSystem: CalendarSystem,
+    onCalendarSystem: () -> Unit,
     onTheme: () -> Unit,
     onDynamicColor: (Boolean) -> Unit,
     onColor: () -> Unit,
@@ -176,8 +183,12 @@ fun LookAndFeelScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
+            val localizationItems = 2 + if (showLanguage) 1 else 0
+            var localizationIndex = 0
             if (showLanguage) {
-                SettingsItemCard(position = CardPosition.First) {
+                SettingsItemCard(
+                    position = CardPosition.forIndex(localizationIndex++, localizationItems),
+                ) {
                     PreferenceRow(
                         title = stringResource(Res.string.language),
                         summary = localeName,
@@ -186,7 +197,22 @@ fun LookAndFeelScreen(
                 }
             }
             SettingsItemCard(
-                position = if (showLanguage) CardPosition.Last else CardPosition.Only
+                position = CardPosition.forIndex(localizationIndex++, localizationItems),
+            ) {
+                PreferenceRow(
+                    title = stringResource(Res.string.calendar_system),
+                    summary = stringResource(
+                        when (calendarSystem) {
+                            CalendarSystem.GREGORIAN -> Res.string.calendar_gregorian
+                            CalendarSystem.PERSIAN -> Res.string.calendar_persian
+                            CalendarSystem.ISLAMIC_CIVIL -> Res.string.calendar_hijri
+                        }
+                    ),
+                    onClick = onCalendarSystem,
+                )
+            }
+            SettingsItemCard(
+                position = CardPosition.forIndex(localizationIndex, localizationItems),
             ) {
                 PreferenceRow(
                     title = stringResource(Res.string.translations),
