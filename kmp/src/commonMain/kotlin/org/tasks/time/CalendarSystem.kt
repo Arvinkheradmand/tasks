@@ -11,7 +11,12 @@ enum class CalendarSystem {
     /** Proleptic Gregorian calendar. */
     GREGORIAN,
 
-    /** Solar Hijri calendar using the Borkowski break-year algorithm. */
+    /**
+     * Solar Hijri calendar using the Borkowski break-year algorithm.
+     * The deterministic arithmetic implementation supports Persian years -60..3177.
+     * It is a long-range calculation model, not a promise that future official
+     * Iranian Nowruz decisions can be known centuries in advance.
+     */
     PERSIAN,
 
     /**
@@ -33,6 +38,11 @@ data class CalendarDate(
 }
 
 object CalendarConverter {
+    const val MIN_PERSIAN_YEAR = -60
+    const val MAX_PERSIAN_YEAR = 3177
+    private const val MIN_GREGORIAN_YEAR = 1
+    private const val MAX_GREGORIAN_YEAR = 9999
+
     fun fromGregorian(date: CalendarDate, system: CalendarSystem): CalendarDate {
         validateGregorian(date)
         val jdn = gregorianToJdn(date.year, date.month, date.day)
@@ -50,10 +60,15 @@ object CalendarConverter {
             CalendarSystem.PERSIAN -> persianToJdn(date.year, date.month, date.day)
             CalendarSystem.ISLAMIC_CIVIL -> islamicToJdn(date.year, date.month, date.day)
         }
-        return jdnToGregorian(jdn)
+        val result = jdnToGregorian(jdn)
+        require(result.year in MIN_GREGORIAN_YEAR..MAX_GREGORIAN_YEAR) {
+            "Converted date is outside the supported Gregorian range"
+        }
+        return result
     }
 
     fun daysInMonth(year: Int, month: Int, system: CalendarSystem): Int {
+        validateYear(year, system)
         require(month in 1..12)
         return when (system) {
             CalendarSystem.GREGORIAN -> when (month) {
@@ -82,7 +97,12 @@ object CalendarConverter {
     fun plusMonths(date: CalendarDate, months: Int, system: CalendarSystem): CalendarDate {
         validate(date, system)
         val totalMonths = date.year.toLong() * 12 + date.month - 1 + months
-        val targetYear = floorDiv(totalMonths, 12).toInt()
+        val targetYearLong = floorDiv(totalMonths, 12)
+        require(targetYearLong in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
+            "Target year is outside the supported range"
+        }
+        val targetYear = targetYearLong.toInt()
+        validateYear(targetYear, system)
         val targetMonth = (totalMonths - targetYear.toLong() * 12).toInt() + 1
         val targetDay = date.day.coerceAtMost(daysInMonth(targetYear, targetMonth, system))
         return CalendarDate(targetYear, targetMonth, targetDay)
@@ -90,7 +110,12 @@ object CalendarConverter {
 
     fun plusYears(date: CalendarDate, years: Int, system: CalendarSystem): CalendarDate {
         validate(date, system)
-        val targetYear = date.year + years
+        val targetYearLong = date.year.toLong() + years
+        require(targetYearLong in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) {
+            "Target year is outside the supported range"
+        }
+        val targetYear = targetYearLong.toInt()
+        validateYear(targetYear, system)
         return CalendarDate(
             targetYear,
             date.month,
@@ -98,13 +123,31 @@ object CalendarConverter {
         )
     }
 
-    fun isLeapYear(year: Int, system: CalendarSystem): Boolean = when (system) {
+    fun isLeapYear(year: Int, system: CalendarSystem): Boolean {
+        validateYear(year, system)
+        return when (system) {
         CalendarSystem.GREGORIAN -> isGregorianLeapYear(year)
         CalendarSystem.PERSIAN -> isPersianLeapYear(year)
         CalendarSystem.ISLAMIC_CIVIL -> floorDiv(11L * year + 14, 30) != floorDiv(11L * (year - 1) + 14, 30)
+        }
+    }
+
+    private fun validateYear(year: Int, system: CalendarSystem) {
+        when (system) {
+            CalendarSystem.GREGORIAN -> require(year in MIN_GREGORIAN_YEAR..MAX_GREGORIAN_YEAR) {
+                "Gregorian year is outside the supported range"
+            }
+            CalendarSystem.PERSIAN -> require(year in MIN_PERSIAN_YEAR..MAX_PERSIAN_YEAR) {
+                "Persian year is outside the supported range ($MIN_PERSIAN_YEAR..$MAX_PERSIAN_YEAR)"
+            }
+            CalendarSystem.ISLAMIC_CIVIL -> require(year in 1..10_000) {
+                "Islamic civil year is outside the supported range"
+            }
+        }
     }
 
     private fun validate(date: CalendarDate, system: CalendarSystem) {
+        validateYear(date.year, system)
         val max = daysInMonth(date.year, date.month, system)
         require(date.day in 1..max) {
             "Day ${date.day} is invalid for ${system.name} ${date.year}-${date.month}"
