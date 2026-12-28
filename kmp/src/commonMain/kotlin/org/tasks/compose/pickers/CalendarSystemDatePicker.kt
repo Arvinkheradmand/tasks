@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -58,11 +59,23 @@ fun CalendarSystemDatePicker(
         ),
         system,
     )
-    var displayedYear by remember(system, initialMillis) {
+    var displayedYear by remember(system) {
         mutableIntStateOf(initialCalendarDate.year)
     }
-    var displayedMonth by remember(system, initialMillis) {
+    var displayedMonth by remember(system) {
         mutableIntStateOf(initialCalendarDate.month)
+    }
+
+    LaunchedEffect(state.selectedDateMillis, system) {
+        state.selectedDateMillis?.let { millis ->
+            val selected = DateTime(millis, UTC)
+            val converted = CalendarConverter.fromGregorian(
+                CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
+                system,
+            )
+            displayedYear = converted.year
+            displayedMonth = converted.month
+        }
     }
 
     val selectedCalendarDate = state.selectedDateMillis?.let { millis ->
