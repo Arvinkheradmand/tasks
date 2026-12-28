@@ -87,6 +87,33 @@ class CalendarConverterTest {
     }
 
     @Test
+    fun anchorsCurrentDateInTabularHijriCalendar() {
+        assertEquals(
+            CalendarDate(1448, 7, 18),
+            CalendarConverter.fromGregorian(
+                CalendarDate(2026, 12, 28),
+                CalendarSystem.ISLAMIC_CIVIL,
+            ),
+        )
+    }
+
+    @Test
+    fun roundTripsEveryDayAcrossMultipleHijriCycles() {
+        var date = CalendarDate(2000, 1, 1)
+        val end = CalendarDate(2050, 12, 31)
+        while (date != end) {
+            val hijri = CalendarConverter.fromGregorian(date, CalendarSystem.ISLAMIC_CIVIL)
+            assertEquals(date, CalendarConverter.toGregorian(hijri, CalendarSystem.ISLAMIC_CIVIL))
+            date = when {
+                date.day < CalendarConverter.daysInMonth(date.year, date.month, CalendarSystem.GREGORIAN) ->
+                    date.copy(day = date.day + 1)
+                date.month < 12 -> CalendarDate(date.year, date.month + 1, 1)
+                else -> CalendarDate(date.year + 1, 1, 1)
+            }
+        }
+    }
+
+    @Test
     fun convertsTabularHijriRamadan1445() {
         val gregorian = CalendarDate(2024, 3, 11)
         val hijri = CalendarDate(1445, 9, 1)
