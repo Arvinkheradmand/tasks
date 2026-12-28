@@ -63,6 +63,48 @@ class CalendarConverterTest {
     }
 
     @Test
+    fun supportsSeveralCenturiesOfPersianDates() {
+        var date = CalendarDate(1800, 1, 1)
+        val end = CalendarDate(2300, 12, 31)
+        while (date != end) {
+            val persian = CalendarConverter.fromGregorian(date, CalendarSystem.PERSIAN)
+            assertEquals(date, CalendarConverter.toGregorian(persian, CalendarSystem.PERSIAN))
+            date = when {
+                date.day < CalendarConverter.daysInMonth(date.year, date.month, CalendarSystem.GREGORIAN) ->
+                    date.copy(day = date.day + 1)
+                date.month < 12 -> CalendarDate(date.year, date.month + 1, 1)
+                else -> CalendarDate(date.year + 1, 1, 1)
+            }
+        }
+    }
+
+    @Test
+    fun enforcesDocumentedPersianAlgorithmRange() {
+        val firstSupported = CalendarDate(CalendarConverter.MIN_PERSIAN_YEAR, 1, 1)
+        val lastSupported = CalendarDate(CalendarConverter.MAX_PERSIAN_YEAR, 1, 1)
+        assertEquals(
+            firstSupported,
+            CalendarConverter.fromGregorian(
+                CalendarConverter.toGregorian(firstSupported, CalendarSystem.PERSIAN),
+                CalendarSystem.PERSIAN,
+            ),
+        )
+        assertEquals(
+            lastSupported,
+            CalendarConverter.fromGregorian(
+                CalendarConverter.toGregorian(lastSupported, CalendarSystem.PERSIAN),
+                CalendarSystem.PERSIAN,
+            ),
+        )
+        assertFailsWith<IllegalArgumentException> {
+            CalendarConverter.toGregorian(CalendarDate(-61, 1, 1), CalendarSystem.PERSIAN)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            CalendarConverter.toGregorian(CalendarDate(3178, 1, 1), CalendarSystem.PERSIAN)
+        }
+    }
+
+    @Test
     fun roundTripsEveryDayAcrossMultiplePersianCycles() {
         var date = CalendarDate(2000, 1, 1)
         val end = CalendarDate(2050, 12, 31)
