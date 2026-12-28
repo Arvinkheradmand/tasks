@@ -5,12 +5,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.launch
 import org.tasks.R
 import org.tasks.extensions.Context.is24HourFormat
 import org.tasks.kmp.formatTime
 import org.tasks.preferences.Preferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.time.CalendarSystem
 import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
@@ -21,6 +24,7 @@ import javax.inject.Inject
 class DateAndTimeViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val preferences: Preferences,
+    private val tasksPreferences: TasksPreferences,
 ) : ViewModel() {
 
     var fullDateEnabled by mutableStateOf(false)
@@ -87,6 +91,7 @@ class DateAndTimeViewModel @Inject constructor(
         preferences.setString(R.string.p_calendar_system, system.name)
         calendarSystem = system
         CalendarSystemProvider.current = system
+        viewModelScope.launch { tasksPreferences.setCalendarSystem(system) }
         updateCalendarSystemSummary()
         showCalendarSystemDialog = false
     }
