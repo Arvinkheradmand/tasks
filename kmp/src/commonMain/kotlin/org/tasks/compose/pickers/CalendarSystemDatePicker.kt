@@ -52,8 +52,9 @@ fun CalendarSystemDatePicker(
 ) {
     val system = CalendarSystemProvider.current
     val localeTag = currentLocaleTag()
-    val language = localeTag.substringBefore('-').substringBefore('_').lowercase()
-    val region = localeTag.substringAfterLast('-', "").uppercase()
+    val normalizedLocaleTag = localeTag.replace('_', '-')
+    val language = normalizedLocaleTag.substringBefore('-').lowercase()
+    val region = normalizedLocaleTag.substringAfterLast('-', "").uppercase()
     val weekStartIso = when {
         region in setOf("IR", "AF") || language in setOf("fa", "ps") -> 6
         region in setOf("US", "CA", "JP", "KR", "IL", "SA", "AE", "EG", "IN", "BD", "PK", "TW", "HK") ||
