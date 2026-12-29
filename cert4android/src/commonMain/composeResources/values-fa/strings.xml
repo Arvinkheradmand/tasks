@@ -12,4 +12,5 @@
     <string name="trust_certificate_validity_period">دوره‌ی اعتبار</string>
     <string name="trust_certificate_validity_period_value">%1$s – %2$s (اجباری نیست)</string>
     <string name="trust_certificate_x509_certificate_details">جزئیات گواهی‌نامه‌ی X509</string>
+    <string name="trust_certificate_user_ca">پذیرش همه گواهی‌ها از %1$s</string>
 </resources>
