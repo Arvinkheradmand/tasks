@@ -40,6 +40,7 @@ import org.tasks.themes.BaseTheme
 import org.tasks.time.CalendarSystem
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.color
+import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.calendar_system
 import tasks.kmp.generated.resources.calendar_gregorian
 import tasks.kmp.generated.resources.calendar_persian
