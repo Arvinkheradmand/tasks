@@ -13,21 +13,21 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import com.materialkolor.dynamicColorScheme
 import org.jetbrains.compose.resources.Font
 import org.tasks.kmp.org.tasks.time.currentLocaleTag
 import org.tasks.kmp.org.tasks.themes.ThemeColor
-import tasks.kmp.generated.resources.Res
-import tasks.kmp.generated.resources.vazirmatn_bold
-import tasks.kmp.generated.resources.vazirmatn_regular
 import org.tasks.kmp.org.tasks.themes.ColorProvider
 import org.tasks.kmp.org.tasks.themes.ColorProvider.BLACK
 import org.tasks.kmp.org.tasks.themes.ColorProvider.WHITE
+import tasks.kmp.generated.resources.Res
+import tasks.kmp.generated.resources.vazirmatn_bold
+import tasks.kmp.generated.resources.vazirmatn_regular
 
 const val BLUE = -14575885
 
@@ -35,7 +35,7 @@ const val BLUE = -14575885
 fun colorOn(color: Color) = colorOn(color.toArgb())
 
 @Composable
-fun colorOn(color: Int) = remember (color) { contentColorFor(color) }
+fun colorOn(color: Int) = remember(color) { contentColorFor(color) }
 
 val ThemeColorSpring: SpringSpec<Color> = spring(stiffness = Spring.StiffnessMedium)
 
@@ -113,13 +113,44 @@ fun TasksTheme(
             surfaceContainerLowest = Color.White,
         )
     }
-    val isPersian = currentLocaleTag().startsWith("fa", ignoreCase = true)
-    val typography = if (isPersian) {
+
+    val typography = if (currentLocaleTag().startsWith("fa", ignoreCase = true)) {
+        val persianFontFamily = FontFamily(
+            Font(Res.font.vazirmatn_regular, FontWeight.Normal),
+            Font(Res.font.vazirmatn_bold, FontWeight.Bold),
+        )
+        val base = Typography()
         Typography(
-            defaultFontFamily = FontFamily(
-                Font(Res.font.vazirmatn_regular, FontWeight.Normal),
-                Font(Res.font.vazirmatn_bold, FontWeight.Bold),
-            ),
+            displayLarge = base.displayLarge.copy(fontFamily = persianFontFamily),
+            displayMedium = base.displayMedium.copy(fontFamily = persianFontFamily),
+            displaySmall = base.displaySmall.copy(fontFamily = persianFontFamily),
+            headlineLarge = base.headlineLarge.copy(fontFamily = persianFontFamily),
+            headlineMedium = base.headlineMedium.copy(fontFamily = persianFontFamily),
+            headlineSmall = base.headlineSmall.copy(fontFamily = persianFontFamily),
+            titleLarge = base.titleLarge.copy(fontFamily = persianFontFamily),
+            titleMedium = base.titleMedium.copy(fontFamily = persianFontFamily),
+            titleSmall = base.titleSmall.copy(fontFamily = persianFontFamily),
+            bodyLarge = base.bodyLarge.copy(fontFamily = persianFontFamily),
+            bodyMedium = base.bodyMedium.copy(fontFamily = persianFontFamily),
+            bodySmall = base.bodySmall.copy(fontFamily = persianFontFamily),
+            labelLarge = base.labelLarge.copy(fontFamily = persianFontFamily),
+            labelMedium = base.labelMedium.copy(fontFamily = persianFontFamily),
+            labelSmall = base.labelSmall.copy(fontFamily = persianFontFamily),
+            displayLargeEmphasized = base.displayLargeEmphasized.copy(fontFamily = persianFontFamily),
+            displayMediumEmphasized = base.displayMediumEmphasized.copy(fontFamily = persianFontFamily),
+            displaySmallEmphasized = base.displaySmallEmphasized.copy(fontFamily = persianFontFamily),
+            headlineLargeEmphasized = base.headlineLargeEmphasized.copy(fontFamily = persianFontFamily),
+            headlineMediumEmphasized = base.headlineMediumEmphasized.copy(fontFamily = persianFontFamily),
+            headlineSmallEmphasized = base.headlineSmallEmphasized.copy(fontFamily = persianFontFamily),
+            titleLargeEmphasized = base.titleLargeEmphasized.copy(fontFamily = persianFontFamily),
+            titleMediumEmphasized = base.titleMediumEmphasized.copy(fontFamily = persianFontFamily),
+            titleSmallEmphasized = base.titleSmallEmphasized.copy(fontFamily = persianFontFamily),
+            bodyLargeEmphasized = base.bodyLargeEmphasized.copy(fontFamily = persianFontFamily),
+            bodyMediumEmphasized = base.bodyMediumEmphasized.copy(fontFamily = persianFontFamily),
+            bodySmallEmphasized = base.bodySmallEmphasized.copy(fontFamily = persianFontFamily),
+            labelLargeEmphasized = base.labelLargeEmphasized.copy(fontFamily = persianFontFamily),
+            labelMediumEmphasized = base.labelMediumEmphasized.copy(fontFamily = persianFontFamily),
+            labelSmallEmphasized = base.labelSmallEmphasized.copy(fontFamily = persianFontFamily),
         )
     } else {
         Typography()
