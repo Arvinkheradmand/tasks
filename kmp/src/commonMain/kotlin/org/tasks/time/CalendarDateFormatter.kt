@@ -83,6 +83,11 @@ internal object CalendarDateFormatter {
         }
     }
 
+    internal fun yearRegex(year: Int, language: String): Regex {
+        val localizedYear = localizeDigits(year.toString(), language)
+        return "(?: de |, |/| |\\u00a0)?${Regex.escape(localizedYear)}(?:年|년 |[\\s\\u00a0]г\\.)?".toRegex()
+    }
+
     internal fun localizeDigits(value: String, language: String): String {
         val digits = when (language) {
             "fa" -> "۰۱۲۳۴۵۶۷۸۹"
