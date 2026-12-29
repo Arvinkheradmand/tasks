@@ -1,7 +1,6 @@
 package org.tasks.time
 
 import org.tasks.kmp.org.tasks.time.DateStyle
-import org.tasks.kmp.org.tasks.time.TextStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
