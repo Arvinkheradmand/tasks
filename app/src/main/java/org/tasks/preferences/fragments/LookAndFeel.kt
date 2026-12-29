@@ -1,9 +1,7 @@
 package org.tasks.preferences.fragments
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Handler
-import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,7 +11,6 @@ import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
-import com.todoroo.andlib.utility.AndroidUtilities.atLeastTiramisu
 import dagger.hilt.android.AndroidEntryPoint
 import org.tasks.R
 import org.tasks.billing.PurchaseActivity
@@ -157,21 +154,8 @@ class LookAndFeel : Fragment() {
                     )
                 },
                 onLanguage = {
-                    if (atLeastTiramisu()) {
-                        startActivity(
-                            Intent(Settings.ACTION_APP_LOCALE_SETTINGS)
-                                .setData(
-                                    Uri.fromParts(
-                                        "package",
-                                        requireContext().packageName,
-                                        null,
-                                    )
-                                )
-                        )
-                    } else {
-                        LocalePickerDialog.newLocalePickerDialog()
-                            .show(parentFragmentManager, FRAG_TAG_LOCALE_PICKER)
-                    }
+                    LocalePickerDialog.newLocalePickerDialog()
+                        .show(parentFragmentManager, FRAG_TAG_LOCALE_PICKER)
                 },
                 onTranslations = {
                     context?.openUri(translationsUrl)
