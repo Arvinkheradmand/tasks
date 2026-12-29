@@ -37,7 +37,7 @@ jobs:
 
       - name: Read Robolectric version
         id: robolectric
-        run: echo "version=$(grep -oP 'org\.robolectric:robolectric", version = "\K[^"]+' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(grep -oP 'org\\.robolectric:robolectric", version = "\\K[^"]+' gradle/libs.versions.toml)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Robolectric
         uses: actions/cache@v6
@@ -48,8 +48,23 @@ jobs:
       - name: Install Compose test dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libx11-6
 
-      - name: Run JVM tests
-        run: ./gradlew -Pcoverage app:createGoogleplayDebugUnitTestCoverageReport app:createGenericDebugUnitTestCoverageReport jvmTest kmp:testDebugUnitTest desktopApp:desktopTest
+      - name: Run JVM tests (retry transient Maven Central rate limits)
+        shell: bash
+        run: |
+          set -o pipefail
+          for attempt in 1 2 3; do
+            echo "JVM test attempt ${attempt}/3"
+            if ./gradlew --no-daemon --refresh-dependencies -Pcoverage app:createGoogleplayDebugUnitTestCoverageReport app:createGenericDebugUnitTestCoverageReport jvmTest kmp:testDebugUnitTest desktopApp:desktopTest; then
+              exit 0
+            fi
+            status=$?
+            if [ "$attempt" -lt 3 ]; then
+              delay=$((attempt * 45))
+              echo "Gradle failed; waiting ${delay}s before retry to allow Maven Central rate limits to clear."
+              sleep "$delay"
+            fi
+          done
+          exit 1
 
       - name: Upload test reports
         uses: actions/upload-artifact@v7
