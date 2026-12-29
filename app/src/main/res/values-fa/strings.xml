@@ -402,6 +402,6 @@
     <string name="shortcut_creation_failed">ایجاد میان‌بر ناموفق بود</string>
 
     <string name="app_language">زبان برنامه</string>
-    <string name="language_english">English</string>
+        <string name="language_english">انگلیسی</string>
     <string name="language_persian">فارسی</string>
 </resources>
