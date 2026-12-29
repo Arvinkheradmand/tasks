@@ -74,7 +74,7 @@ internal object CalendarDateFormatter {
         val date = if (monthName.isNotEmpty()) {
             "$day $monthName $year"
         } else {
-            "$year/$month/$day"
+            "$day/$month/$year"
         }
         return if (style == DateStyle.FULL) {
             "${weekday(timestamp, TextStyle.FULL)}, $date"
