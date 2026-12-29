@@ -477,7 +477,9 @@ class RepeatTaskHelper @Inject constructor(
 
             // handle the iCalendar "byDay" field differently depending on if
             // we are weekly or otherwise
-            return if (rrule.frequency != Frequency.WEEKLY && rrule.frequency != Frequency.MONTHLY) {
+            return if (rrule.frequency != Frequency.WEEKLY &&
+                rrule.frequency != Frequency.MONTHLY && rrule.frequency != Frequency.YEARLY
+            ) {
                 rrule.copy(byDay = emptyList())
             } else {
                 rrule
