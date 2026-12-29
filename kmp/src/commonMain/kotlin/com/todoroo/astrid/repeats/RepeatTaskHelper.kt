@@ -475,8 +475,9 @@ class RepeatTaskHelper @Inject constructor(
         private fun initRRule(recurrence: String): Recur {
             val rrule = Recur.parse(recurrence)
 
-            // handle the iCalendar "byDay" field differently depending on if
-            // we are weekly or otherwise
+            // Keep BYDAY for yearly recurrence so alternate-calendar rules can
+            // resolve ordinal weekdays within their own calendar-year boundary.
+            // Weekly and monthly rules also retain BYDAY as required.
             return if (rrule.frequency != Frequency.WEEKLY &&
                 rrule.frequency != Frequency.MONTHLY && rrule.frequency != Frequency.YEARLY
             ) {
