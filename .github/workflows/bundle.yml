@@ -15,7 +15,6 @@ jobs:
     uses: ./.github/workflows/check.yml
 
   android:
-    needs: [ check ]
     uses: ./.github/workflows/android.yml
     secrets: inherit
 
