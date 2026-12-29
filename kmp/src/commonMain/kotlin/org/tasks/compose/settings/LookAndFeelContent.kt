@@ -129,7 +129,7 @@ fun LookAndFeelContent(
                     label = stringResource(label),
                     selected = viewModel.calendarSystem == system,
                     onClick = {
-                        viewModel.setCalendarSystem(system)
+                        viewModel.updateCalendarSystem(system)
                         showCalendarSystemDialog = false
                     },
                 )
