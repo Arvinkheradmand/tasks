@@ -37,6 +37,7 @@ import org.tasks.time.CalendarSystem
 import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTime
 import org.tasks.time.DateTime.Companion.UTC
+import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import org.tasks.kmp.org.tasks.time.currentLocaleTag
 
 /**
@@ -64,20 +65,47 @@ fun CalendarSystemDatePicker(
 
     val initialMillis = state.selectedDateMillis ?: state.displayedMonthMillis
     val initialGregorian = DateTime(initialMillis, UTC)
-    val initialCalendarDate = CalendarConverter.fromGregorian(
-        CalendarDate(
-            initialGregorian.year,
-            initialGregorian.monthOfYear,
-            initialGregorian.dayOfMonth,
-        ),
-        system,
-    )
-    val selectedCalendarDate = state.selectedDateMillis?.let { millis ->
-        val selected = DateTime(millis, UTC)
+    val initialCalendarDate = runCatching {
         CalendarConverter.fromGregorian(
-            CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
+            CalendarDate(
+                initialGregorian.year,
+                initialGregorian.monthOfYear,
+                initialGregorian.dayOfMonth,
+            ),
             system,
         )
+    }.getOrElse {
+        val today = DateTime(currentTimeMillis(), UTC)
+        runCatching {
+            CalendarConverter.fromGregorian(
+                CalendarDate(today.year, today.monthOfYear, today.dayOfMonth),
+                system,
+            )
+        }.getOrElse {
+            val fallbackYear = when (system) {
+                CalendarSystem.PERSIAN -> if (today.year < 562) {
+                    CalendarConverter.MIN_PERSIAN_YEAR
+                } else {
+                    CalendarConverter.MAX_PERSIAN_YEAR
+                }
+                CalendarSystem.ISLAMIC_CIVIL -> if (today.year < 622) {
+                    CalendarConverter.MIN_ISLAMIC_CIVIL_YEAR
+                } else {
+                    CalendarConverter.MAX_ISLAMIC_CIVIL_YEAR
+                }
+                CalendarSystem.GREGORIAN -> today.year
+            }
+            CalendarDate(fallbackYear, 1, 1)
+        }
+    }
+    val selectedCalendarDate = state.selectedDateMillis?.let { millis ->
+        runCatching {
+            val selected = DateTime(millis, UTC)
+            CalendarConverter.fromGregorian(
+                CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
+                system,
+            )
+        }.getOrNull()
     }
 
     var displayedYear by remember(system) {
@@ -96,13 +124,16 @@ fun CalendarSystemDatePicker(
 
     LaunchedEffect(state.selectedDateMillis, system) {
         state.selectedDateMillis?.let { millis ->
-            val selected = DateTime(millis, UTC)
-            val converted = CalendarConverter.fromGregorian(
-                CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
-                system,
-            )
-            displayedYear = converted.year
-            displayedMonth = converted.month
+            runCatching {
+                val selected = DateTime(millis, UTC)
+                CalendarConverter.fromGregorian(
+                    CalendarDate(selected.year, selected.monthOfYear, selected.dayOfMonth),
+                    system,
+                )
+            }.getOrNull()?.let { converted ->
+                displayedYear = converted.year
+                displayedMonth = converted.month
+            }
         }
     }
 
