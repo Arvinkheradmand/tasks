@@ -120,7 +120,7 @@ fun TasksTheme(
             Font(Res.font.vazirmatn_bold, FontWeight.Bold),
         )
         val base = Typography()
-        Typography(
+        base.copy(
             displayLarge = base.displayLarge.copy(fontFamily = persianFontFamily),
             displayMedium = base.displayMedium.copy(fontFamily = persianFontFamily),
             displaySmall = base.displaySmall.copy(fontFamily = persianFontFamily),
