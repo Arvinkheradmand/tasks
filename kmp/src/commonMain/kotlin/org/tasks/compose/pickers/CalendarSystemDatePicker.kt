@@ -82,19 +82,21 @@ fun CalendarSystemDatePicker(
                 system,
             )
         }.getOrElse {
-            val fallbackYear = when (system) {
-                CalendarSystem.PERSIAN -> if (today.year < 562) {
-                    CalendarConverter.MIN_PERSIAN_YEAR
-                } else {
-                    CalendarConverter.MAX_PERSIAN_YEAR
-                }
-                CalendarSystem.ISLAMIC_CIVIL -> if (today.year < 622) {
-                    CalendarConverter.MIN_ISLAMIC_CIVIL_YEAR
-                } else {
-                    CalendarConverter.MAX_ISLAMIC_CIVIL_YEAR
-                }
+            val minimumYear = when (system) {
+                CalendarSystem.PERSIAN -> CalendarConverter.MIN_PERSIAN_YEAR
+                CalendarSystem.ISLAMIC_CIVIL -> CalendarConverter.MIN_ISLAMIC_CIVIL_YEAR
                 CalendarSystem.GREGORIAN -> today.year
             }
+            val maximumYear = when (system) {
+                CalendarSystem.PERSIAN -> CalendarConverter.MAX_PERSIAN_YEAR
+                CalendarSystem.ISLAMIC_CIVIL -> CalendarConverter.MAX_ISLAMIC_CIVIL_YEAR
+                CalendarSystem.GREGORIAN -> today.year
+            }
+            val minimumGregorianYear = CalendarConverter.toGregorian(
+                CalendarDate(minimumYear, 1, 1),
+                system,
+            ).year
+            val fallbackYear = if (today.year < minimumGregorianYear) minimumYear else maximumYear
             CalendarDate(fallbackYear, 1, 1)
         }
     }
