@@ -33,7 +33,7 @@
     <string name="sort_start_date">تاریخ شروع</string>
     <string name="group_none">هیچکدام</string>
     <string name="ok">تأیید</string>
-    <string name="cancel">لغو</string>
+        <string name="cancel">انصراف</string>
     <string name="no_due_date">مهلت پایان ندارد</string>
     <string name="no_start_date">تاریخ شروع ندارد</string>
     <string name="no_date">بدون تاریخ</string>
@@ -207,8 +207,8 @@
         <item quantity="one">%1$d کار</item>
         <item quantity="other">%1$d کارها</item>
     </plurals>
-    <string name="calendar_system">تقویم</string>
-    <string name="calendar_gregorian">میلادی</string>
-    <string name="calendar_persian">شمسی</string>
-    <string name="calendar_hijri">قمری محاسباتی</string>
+        <string name="calendar_system">نوع تقویم</string>
+        <string name="calendar_gregorian">میلادی</string>
+        <string name="calendar_persian">شمسی</string>
+        <string name="calendar_hijri">قمری محاسباتی</string>
 </resources>
