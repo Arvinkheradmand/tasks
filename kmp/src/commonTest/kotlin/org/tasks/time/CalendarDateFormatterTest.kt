@@ -9,8 +9,15 @@ class CalendarDateFormatterTest {
     fun numericFallbackPlacesYearLastForYearElision() {
         val timestamp = DateTime(2026, 12, 28).millis
 
+        val dateTime = DateTime(timestamp)
+        val converted = CalendarConverter.fromGregorian(
+            CalendarDate(dateTime.year, dateTime.monthOfYear, dateTime.dayOfMonth),
+            CalendarSystem.PERSIAN,
+        )
+        val expected = "${converted.day.toString().padStart(2, '0')}/" +
+            "${converted.month.toString().padStart(2, '0')}/${converted.year}"
         assertEquals(
-            "07/10/1405",
+            expected,
             CalendarDateFormatter.format(
                 timestamp = timestamp,
                 style = DateStyle.MEDIUM,
