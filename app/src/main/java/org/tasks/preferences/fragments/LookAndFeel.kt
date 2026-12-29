@@ -118,8 +118,9 @@ class LookAndFeel : Fragment() {
                 openLastViewedList = viewModel.settings.openLastViewedList,
                 defaultFilterName = viewModel.defaultFilterName,
                 localeName = viewModel.localeName,
+                calendarSystem = viewModel.calendarSystem,
                 showLanguage = true,
-                showCalendarSystem = false,
+                showCalendarSystem = true,
                 onTheme = {
                     newThemePickerDialog(theme.themeBase.index)
                         .show(parentFragmentManager, FRAG_TAG_THEME_PICKER)
@@ -156,6 +157,9 @@ class LookAndFeel : Fragment() {
                 onLanguage = {
                     LocalePickerDialog.newLocalePickerDialog()
                         .show(parentFragmentManager, FRAG_TAG_LOCALE_PICKER)
+                },
+                onCalendarSystem = { system ->
+                    viewModel.updateCalendarSystem(system)
                 },
                 onTranslations = {
                     context?.openUri(translationsUrl)
