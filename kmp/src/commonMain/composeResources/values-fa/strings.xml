@@ -251,7 +251,7 @@
     <string name="add_platform_account">افزودن حساب %1$s</string>
     <string name="continue_without_sync">ادامه بدون همگام‌سازی</string>
     <string name="returning_user_import_backup">وارد کردن نسخه پشتیبان Tasks.org</string>
-    <string name="legal_disclosure">با ادامه، شما %2$s و %3$s را می‌پذیرید. Tasks نرم‌افزاری متن‌باز است که تحت مجوز %4$s ارائه می‌شود.</string>
+    <string name="legal_disclosure">%1$s، با ادامه شما %2$s و %3$s را می‌پذیرید. Tasks نرم‌افزاری متن‌باز است که تحت مجوز %4$s ارائه می‌شود.</string>
     <string name="legal_disclosure_prefix_continuing">با انتخاب هر یک از دکمه‌های زیر</string>
     <string name="terms_of_service_proper">شرایط استفاده از خدمات</string>
     <string name="privacy_policy_proper">سیاست حفظ حریم خصوصی</string>
@@ -743,7 +743,7 @@
     <string name="expand_subtasks">بازکردن زیروظیفه‌ها</string>
     <string name="collapse_subtasks">بستن زیروظیفه‌ها</string>
     <string name="expand_group">بازکردن گروه</string>
-    <string name="hidden_task_count">%1$d کار پنهان</string>
+    <string name="hidden_task_count">%1$s کار پنهان</string>
     <string name="collapse_group">بستن گروه</string>
     <string name="lists">فهرست‌ها</string>
     <string name="guest_create_list_message">برای ایجاد فهرست، وارد حساب خود شوید.</string>
