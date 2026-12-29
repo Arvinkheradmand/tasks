@@ -145,7 +145,7 @@ open class LookAndFeelViewModel(
         persist { appPreferences.setDefaultOpenFilter(encoded) }
     }
 
-    fun setCalendarSystem(system: CalendarSystem) {
+    fun updateCalendarSystem(system: CalendarSystem) {
         calendarSystem = system
         persist { tasksPreferences.setCalendarSystem(system) }
     }
