@@ -96,7 +96,7 @@ fun CalendarSystemDatePicker(
                 CalendarDate(minimumYear, 1, 1),
                 system,
             ).year
-            val fallbackYear = if (today.year < minimumGregorianYear) minimumYear else maximumYear
+            val fallbackYear = if (today.year <= minimumGregorianYear) minimumYear else maximumYear
             CalendarDate(fallbackYear, 1, 1)
         }
     }
