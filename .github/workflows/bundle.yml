@@ -14,6 +14,7 @@ jobs:
   check:
     uses: ./.github/workflows/check.yml
 
+  # Android artifacts build independently; platform checks remain separate.
   android:
     uses: ./.github/workflows/android.yml
     secrets: inherit
