@@ -36,4 +36,20 @@ class CalendarDateFormatterTest {
             ),
         )
     }
+    @Test
+    fun stripsCurrentYearUsingLocalizedDigits() {
+        assertEquals(
+            "۰۷ دی",
+            "۰۷ دی ۱۴۰۵".replace(CalendarDateFormatter.yearRegex(1405, "fa"), ""),
+        )
+        assertEquals(
+            "٠٧ رجب",
+            "٠٧ رجب ١٤٤٨".replace(CalendarDateFormatter.yearRegex(1448, "ar"), ""),
+        )
+        assertEquals(
+            "07/10",
+            "07/10/1405".replace(CalendarDateFormatter.yearRegex(1405, "fr"), ""),
+        )
+    }
+
 }
