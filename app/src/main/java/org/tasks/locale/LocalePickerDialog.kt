@@ -46,9 +46,9 @@ class LocalePickerDialog : DialogFragment() {
         val displayNames = locales.map { it.getDisplayName(it) }
         val appLocales = AppCompatDelegate.getApplicationLocales()
         val selectedLocale = if (!appLocales.isEmpty) {
-            appLocales[0]
+            appLocales[0] ?: resources.configuration.locales[0] ?: Locale.getDefault()
         } else {
-            resources.configuration.locales[0]
+            resources.configuration.locales[0] ?: Locale.getDefault()
         }
         // Prefer an exact BCP-47 match (for example pt-BR over generic pt).
         // Fall back to the closest available locale only when the device locale
