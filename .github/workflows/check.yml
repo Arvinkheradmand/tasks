@@ -54,10 +54,12 @@ jobs:
           set -o pipefail
           for attempt in 1 2 3; do
             echo "JVM test attempt ${attempt}/3"
-            if ./gradlew --no-daemon --refresh-dependencies -Pcoverage app:createGoogleplayDebugUnitTestCoverageReport app:createGenericDebugUnitTestCoverageReport jvmTest kmp:testDebugUnitTest desktopApp:desktopTest; then
+            if ./gradlew --no-daemon -Pcoverage app:createGoogleplayDebugUnitTestCoverageReport app:createGenericDebugUnitTestCoverageReport jvmTest kmp:testDebugUnitTest desktopApp:desktopTest; then
               exit 0
+            else
+              status=$?
+              echo "Gradle exited with status ${status}."
             fi
-            status=$?
             if [ "$attempt" -lt 3 ]; then
               delay=$((attempt * 45))
               echo "Gradle failed; waiting ${delay}s before retry to allow Maven Central rate limits to clear."
