@@ -1,5 +1,8 @@
 package org.tasks.time
 
+import org.tasks.kmp.org.tasks.time.DateStyle
+import org.tasks.kmp.org.tasks.time.TextStyle
+
 /**
  * Formats alternate-calendar dates without changing the underlying Unix timestamp.
  * Month names are supplied for Persian and Arabic; other locales receive an
@@ -63,9 +66,7 @@ internal object CalendarDateFormatter {
         val monthName = when (system) {
             CalendarSystem.GREGORIAN -> ""
             CalendarSystem.PERSIAN -> monthLabel(converted.month, system, localeTag)
-            CalendarSystem.ISLAMIC_CIVIL -> when (language) {
-                else -> monthLabel(converted.month, system, localeTag)
-            }
+            CalendarSystem.ISLAMIC_CIVIL -> monthLabel(converted.month, system, localeTag)
         }
         val year = localizeDigits(converted.year.toString(), language)
         val day = localizeDigits(converted.day.toString().padStart(2, '0'), language)
