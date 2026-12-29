@@ -47,6 +47,7 @@ internal object CalendarDateFormatter {
                 else -> emptyList()
             }
         }
+        if (names.isEmpty()) return ""
         return names.getOrNull(month - 1) ?: localizeDigits(month.toString().padStart(2, '0'), language)
     }
 
