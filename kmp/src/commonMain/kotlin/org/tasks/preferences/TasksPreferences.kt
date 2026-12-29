@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import org.tasks.sync.SyncSource
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 
 class PreferencesSnapshot(private val preferences: Preferences) {
     fun <T> get(key: Preferences.Key<T>, defaultValue: T): T = preferences[key] ?: defaultValue
@@ -67,6 +69,18 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
             }
         }
         return applied
+    }
+
+    suspend fun calendarSystem(): CalendarSystem =
+        runCatching {
+            CalendarSystem.valueOf(get(calendarSystemKey, CalendarSystem.GREGORIAN.name))
+        }.getOrDefault(CalendarSystem.GREGORIAN).also {
+            CalendarSystemProvider.current = it
+        }
+
+    suspend fun setCalendarSystem(system: CalendarSystem) {
+        set(calendarSystemKey, system.name)
+        CalendarSystemProvider.current = system
     }
 
     suspend fun resetSyncState() {
@@ -199,5 +213,6 @@ class TasksPreferences(private val dataStore: DataStore<Preferences>) {
         val defaultOpenFilter = stringPreferencesKey("default_open_filter")
         val lastViewedList = stringPreferencesKey("last_viewed_list")
         val languageTag = stringPreferencesKey("language_tag")
+        val calendarSystemKey = stringPreferencesKey("calendar_system")
     }
 }

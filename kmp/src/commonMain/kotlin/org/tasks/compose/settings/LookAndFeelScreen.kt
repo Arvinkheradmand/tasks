@@ -2,10 +2,14 @@ package org.tasks.compose.settings
 
 import org.tasks.themes.TasksIcons
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,15 +22,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.themes.BaseTheme
+import org.tasks.time.CalendarSystem
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.color
+import tasks.kmp.generated.resources.cancel
+import tasks.kmp.generated.resources.calendar_system
+import tasks.kmp.generated.resources.calendar_gregorian
+import tasks.kmp.generated.resources.calendar_persian
+import tasks.kmp.generated.resources.calendar_hijri
 import tasks.kmp.generated.resources.language
 import tasks.kmp.generated.resources.launcher_icon
 import tasks.kmp.generated.resources.markdown
@@ -63,6 +81,9 @@ fun LookAndFeelScreen(
     openLastViewedList: Boolean,
     defaultFilterName: String,
     localeName: String,
+    calendarSystem: CalendarSystem = CalendarSystem.GREGORIAN,
+    onCalendarSystem: (CalendarSystem) -> Unit = {},
+    showCalendarSystem: Boolean = true,
     onTheme: () -> Unit,
     onDynamicColor: (Boolean) -> Unit,
     onColor: () -> Unit,
@@ -73,6 +94,8 @@ fun LookAndFeelScreen(
     onLanguage: () -> Unit,
     onTranslations: () -> Unit,
 ) {
+    var showCalendarPicker by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -176,8 +199,13 @@ fun LookAndFeelScreen(
             modifier = Modifier.padding(horizontal = SettingsContentPadding),
             verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
         ) {
+            val localizationItems = 1 + (if (showLanguage) 1 else 0) +
+                (if (showCalendarSystem) 1 else 0)
+            var localizationIndex = 0
             if (showLanguage) {
-                SettingsItemCard(position = CardPosition.First) {
+                SettingsItemCard(
+                    position = CardPosition.forIndex(localizationIndex++, localizationItems),
+                ) {
                     PreferenceRow(
                         title = stringResource(Res.string.language),
                         summary = localeName,
@@ -185,8 +213,25 @@ fun LookAndFeelScreen(
                     )
                 }
             }
+            if (showCalendarSystem) {
+                SettingsItemCard(
+                    position = CardPosition.forIndex(localizationIndex++, localizationItems),
+                ) {
+                    PreferenceRow(
+                        title = stringResource(Res.string.calendar_system),
+                        summary = stringResource(
+                            when (calendarSystem) {
+                                CalendarSystem.GREGORIAN -> Res.string.calendar_gregorian
+                                CalendarSystem.PERSIAN -> Res.string.calendar_persian
+                                CalendarSystem.ISLAMIC_CIVIL -> Res.string.calendar_hijri
+                            }
+                        ),
+                        onClick = { showCalendarPicker = true },
+                    )
+                }
+            }
             SettingsItemCard(
-                position = if (showLanguage) CardPosition.Last else CardPosition.Only
+                position = CardPosition.forIndex(localizationIndex, localizationItems),
             ) {
                 PreferenceRow(
                     title = stringResource(Res.string.translations),
@@ -198,6 +243,47 @@ fun LookAndFeelScreen(
 
         Spacer(modifier = Modifier.height(SettingsContentPadding))
         Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+    }
+
+    if (showCalendarPicker) {
+        AlertDialog(
+            onDismissRequest = { showCalendarPicker = false },
+            title = { Text(stringResource(Res.string.calendar_system)) },
+            text = {
+                Column {
+                    listOf(
+                        CalendarSystem.GREGORIAN to Res.string.calendar_gregorian,
+                        CalendarSystem.PERSIAN to Res.string.calendar_persian,
+                        CalendarSystem.ISLAMIC_CIVIL to Res.string.calendar_hijri,
+                    ).forEach { (system, label) ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    onCalendarSystem(system)
+                                    showCalendarPicker = false
+                                }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                selected = calendarSystem == system,
+                                onClick = {
+                                    onCalendarSystem(system)
+                                    showCalendarPicker = false
+                                },
+                            )
+                            Text(stringResource(label))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showCalendarPicker = false }) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            },
+        )
     }
 }
 

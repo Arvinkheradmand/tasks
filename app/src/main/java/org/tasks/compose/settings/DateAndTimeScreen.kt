@@ -20,6 +20,8 @@ import org.tasks.R
 
 @Composable
 fun DateAndTimeScreen(
+    calendarSystemSummary: String,
+    onCalendarSystem: () -> Unit,
     fullDateEnabled: Boolean,
     morningSummary: String,
     afternoonSummary: String,
@@ -44,6 +46,17 @@ fun DateAndTimeScreen(
             .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
     ) {
+        Spacer(modifier = Modifier.height(SettingsContentPadding))
+
+        // Calendar system
+        SettingsItemCard(modifier = Modifier.padding(horizontal = SettingsContentPadding)) {
+            PreferenceRow(
+                title = stringResource(R.string.calendar_system),
+                summary = calendarSystemSummary,
+                onClick = onCalendarSystem,
+            )
+        }
+
         Spacer(modifier = Modifier.height(SettingsContentPadding))
 
         // Full date island

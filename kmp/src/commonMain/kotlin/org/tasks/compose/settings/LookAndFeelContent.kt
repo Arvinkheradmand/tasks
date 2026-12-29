@@ -37,6 +37,7 @@ import org.tasks.compose.TasksBasicAlertDialog
 import org.tasks.kmp.languageDisplayName
 import org.tasks.locale.SUPPORTED_LANGUAGE_TAGS
 import org.tasks.viewmodel.LookAndFeelViewModel
+import org.tasks.time.CalendarSystem
 import tasks.kmp.generated.resources.Res
 import tasks.kmp.generated.resources.cancel
 import tasks.kmp.generated.resources.language
@@ -45,6 +46,10 @@ import tasks.kmp.generated.resources.restart_now
 import tasks.kmp.generated.resources.restart_required
 import tasks.kmp.generated.resources.theme
 import tasks.kmp.generated.resources.theme_system_default
+import tasks.kmp.generated.resources.calendar_system
+import tasks.kmp.generated.resources.calendar_gregorian
+import tasks.kmp.generated.resources.calendar_persian
+import tasks.kmp.generated.resources.calendar_hijri
 
 @Composable
 fun LookAndFeelContent(
@@ -69,6 +74,7 @@ fun LookAndFeelContent(
 
     var showThemeDialog by rememberSaveable { mutableStateOf(false) }
     var showLanguageDialog by rememberSaveable { mutableStateOf(false) }
+    var showCalendarSystemDialog by rememberSaveable { mutableStateOf(false) }
 
     LookAndFeelScreen(
         themeName = baseThemeName(viewModel.themeIndex),
@@ -83,6 +89,8 @@ fun LookAndFeelContent(
         openLastViewedList = viewModel.settings.openLastViewedList,
         defaultFilterName = viewModel.defaultFilterName,
         localeName = viewModel.localeName,
+        calendarSystem = viewModel.calendarSystem,
+        onCalendarSystem = { showCalendarSystemDialog = true },
         onTheme = { showThemeDialog = true },
         onDynamicColor = { viewModel.setDynamicColor(it) },
         onColor = onColor,
@@ -104,6 +112,29 @@ fun LookAndFeelContent(
             },
             onDismiss = { showThemeDialog = false },
         )
+    }
+
+    if (showCalendarSystemDialog) {
+        ChoiceDialog(
+            title = stringResource(Res.string.calendar_system),
+            onDismiss = { showCalendarSystemDialog = false },
+        ) {
+            CalendarSystem.entries.forEach { system ->
+                val label = when (system) {
+                    CalendarSystem.GREGORIAN -> Res.string.calendar_gregorian
+                    CalendarSystem.PERSIAN -> Res.string.calendar_persian
+                    CalendarSystem.ISLAMIC_CIVIL -> Res.string.calendar_hijri
+                }
+                ChoiceRow(
+                    label = stringResource(label),
+                    selected = viewModel.calendarSystem == system,
+                    onClick = {
+                        viewModel.updateCalendarSystem(system)
+                        showCalendarSystemDialog = false
+                    },
+                )
+            }
+        }
     }
 
     if (showLanguageDialog) {

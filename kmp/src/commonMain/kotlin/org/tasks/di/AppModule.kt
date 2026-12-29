@@ -98,6 +98,7 @@ val appModule: Module = module {
             refreshBroadcaster = get(),
             persistenceScope = get(),
             filterCodec = get(),
+            tasksPreferences = get(),
         )
     }
     viewModel { params ->

@@ -35,6 +35,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.tasks.analytics.Firebase
 import org.tasks.billing.Inventory
@@ -55,6 +56,8 @@ import org.tasks.service.UpgradeState
 import org.tasks.sync.SyncAdapters
 import org.tasks.sync.SyncSource
 import org.tasks.themes.ThemeBase
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.DateTimeUtils2.currentTimeMillis
 import timber.log.Timber
 import java.util.Locale
@@ -89,6 +92,13 @@ class TasksApplication : Application(), Configuration.Provider {
         registerActivityLifecycleCallbacks(foregroundActivity)
         startKoinOverHilt()
         syncComposeResourceLocale()
+        CalendarSystemProvider.current = runCatching {
+            CalendarSystem.valueOf(
+                preferences.getStringValue(R.string.p_calendar_system)
+                    ?: CalendarSystem.GREGORIAN.name
+            )
+        }.getOrDefault(CalendarSystem.GREGORIAN)
+        runBlocking { tasksPreferences.setCalendarSystem(CalendarSystemProvider.current) }
         buildSetup.setup()
         val defaultExceptionHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->

@@ -111,7 +111,11 @@ android {
                 ignoreFrom("com.github.franmontiel:PersistentCookieJar")
                 ignoreFrom("com.github.tasks:ical4android")
             }
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (providers.gradleProperty("tasksUseDebugSigning").orNull == "true") {
+                signingConfigs.getByName("debug")
+            } else {
+                signingConfigs.getByName("release")
+            }
         }
         create("nonMinifiedRelease") {
             initWith(getByName("release"))

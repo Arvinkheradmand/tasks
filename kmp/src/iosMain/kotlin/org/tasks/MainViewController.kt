@@ -19,6 +19,7 @@ import org.tasks.di.coreModule
 import org.tasks.di.platformModule
 import org.tasks.logging.setupLogging
 import org.tasks.preferences.AppPreferences
+import org.tasks.preferences.TasksPreferences
 import org.tasks.preferences.recordInstallIfNeeded
 import org.tasks.service.UpgradeState
 import org.tasks.service.Upgrader
@@ -46,6 +47,7 @@ internal fun ensureStarted() {
         val versionCode = koin.get<PlatformConfiguration>().versionCode
         runBlocking {
             koin.get<AppPreferences>().recordInstallIfNeeded(versionCode)
+            koin.get<TasksPreferences>().calendarSystem()
         }
         koin.get<UpgradeState>().launch(koin.get()) {
             koin.get<Upgrader>().upgrade(versionCode)

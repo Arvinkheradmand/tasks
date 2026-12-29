@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/persian-localization-calendars
   workflow_dispatch:
 
 permissions:
@@ -13,8 +14,8 @@ jobs:
   check:
     uses: ./.github/workflows/check.yml
 
+  # Android artifacts build independently; platform checks remain separate.
   android:
-    needs: [ check ]
     uses: ./.github/workflows/android.yml
     secrets: inherit
 

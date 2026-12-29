@@ -10,6 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import java.util.Locale
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.fragment.compose.content
@@ -25,6 +28,7 @@ import org.tasks.compose.FilterSelectionActivity.Companion.launch
 import org.tasks.compose.FilterSelectionActivity.Companion.registerForFilterPickerResult
 import org.tasks.compose.settings.AdvancedScreen
 import org.tasks.extensions.Context.takePersistableUriPermission
+import org.tasks.locale.LocalePickerDialog
 import org.tasks.extensions.Context.toast
 import org.tasks.files.FileHelper
 import org.tasks.preferences.BasePreferences
@@ -40,6 +44,29 @@ import javax.inject.Inject
 class Advanced : Fragment() {
 
     @Inject lateinit var theme: Theme
+
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        parentFragmentManager.setFragmentResultListener(
+            LocalePickerDialog.REQUEST_KEY,
+            this,
+        ) { _, result ->
+            result.getString(LocalePickerDialog.EXTRA_LOCALE)?.let { languageTag ->
+                AppCompatDelegate.setApplicationLocales(
+                    LocaleListCompat.forLanguageTags(languageTag)
+                )
+            }
+        }
+    }
+
+    private fun currentLanguageLabel(): String {
+        val appLocales = AppCompatDelegate.getApplicationLocales()
+        val languageTag = appLocales.toLanguageTags().ifBlank {
+            resources.configuration.locales[0].toLanguageTag()
+        }
+        val selectedLocale = Locale.forLanguageTag(languageTag)
+        return selectedLocale.getDisplayName(selectedLocale)
+    }
 
     private val viewModel: AdvancedViewModel by viewModels()
 
@@ -68,6 +95,13 @@ class Advanced : Fragment() {
                 calendarEndAtDueTime = viewModel.calendarEndAtDueTime,
                 badgesEnabled = viewModel.badgesEnabled,
                 badgeFilterName = viewModel.badgeFilterName,
+                languageSummary = currentLanguageLabel(),
+                onLanguage = {
+                    LocalePickerDialog.newLocalePickerDialog().show(
+                        parentFragmentManager,
+                        "app_language_picker",
+                    )
+                },
                 onAstridSort = { viewModel.updateAstridSort(it) },
                 onAttachmentDir = {
                     filesDirLauncher.launch(

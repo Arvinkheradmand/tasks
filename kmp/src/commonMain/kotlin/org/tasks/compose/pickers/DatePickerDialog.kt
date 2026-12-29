@@ -13,6 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import org.jetbrains.compose.resources.stringResource
 import org.tasks.compose.TasksDatePickerDialog
+import org.tasks.time.CalendarSystem
+import org.tasks.time.CalendarSystemProvider
 import org.tasks.time.toLocalDateMillis
 import org.tasks.time.toUtcDateMillis
 import tasks.kmp.generated.resources.Res
@@ -59,6 +61,10 @@ fun DatePickerDialog(
                 }
             }
     ) {
-        DatePicker(state = datePickerState)
+        if (CalendarSystemProvider.current == CalendarSystem.GREGORIAN) {
+            DatePicker(state = datePickerState)
+        } else {
+            CalendarSystemDatePicker(state = datePickerState)
+        }
     }
 }

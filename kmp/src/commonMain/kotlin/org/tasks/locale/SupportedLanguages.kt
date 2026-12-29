@@ -1,13 +1,16 @@
 package org.tasks.locale
 
+/**
+ * BCP-47 language tags exposed by the Android app language selector.
+ * Keep this list aligned with app/src/main/res/xml/locales_config.xml.
+ */
 val SUPPORTED_LANGUAGE_TAGS: List<String> = listOf(
-    "en",
-    "af",
+    "af-ZA",
     "ar",
     "ast",
     "az",
     "be",
-    "bg",
+    "bg-BG",
     "bn-BD",
     "bs",
     "ca",
@@ -17,6 +20,7 @@ val SUPPORTED_LANGUAGE_TAGS: List<String> = listOf(
     "da",
     "de",
     "el",
+    "en",
     "eo",
     "es",
     "et",
@@ -41,6 +45,7 @@ val SUPPORTED_LANGUAGE_TAGS: List<String> = listOf(
     "krl",
     "lt",
     "mg",
+    "mk",
     "ml",
     "mr",
     "my",
@@ -51,13 +56,13 @@ val SUPPORTED_LANGUAGE_TAGS: List<String> = listOf(
     "or",
     "pl",
     "ps",
-    "pt",
     "pt-BR",
+    "pt",
     "ro",
     "ru",
     "si",
     "sk",
-    "sl",
+    "sl-SI",
     "sr",
     "sv",
     "szl",
@@ -67,6 +72,7 @@ val SUPPORTED_LANGUAGE_TAGS: List<String> = listOf(
     "tr",
     "uk",
     "ur",
+    "uz",
     "vi",
     "zh-CN",
     "zh-TW",

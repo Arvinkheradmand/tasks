@@ -83,12 +83,26 @@ jobs:
 
       - uses: ./.github/actions/setup-gradle
 
-      - name: Decode keystore
+      - name: Check release signing configuration
+        id: signing
         env:
           KEY_STORE: ${{ secrets.KEY_STORE }}
-        run: echo "$KEY_STORE" | base64 -di > "$RUNNER_TEMP/keystore.jks"
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY_STORE" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ] && [ -n "$KEY_STORE_PASSWORD" ]; then
+            echo "$KEY_STORE" | base64 -d > "$RUNNER_TEMP/keystore.jks"
+            if keytool -list -keystore "$RUNNER_TEMP/keystore.jks" -storepass "$KEY_STORE_PASSWORD" >/dev/null 2>&1; then
+              echo "available=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "available=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::Release signing secrets are missing or invalid; Play Store-signed artifacts will be skipped."
 
       - name: Bundle
+        if: steps.signing.outputs.available == 'true'
         env:
           KEY_PATH: ${{ runner.temp }}/keystore.jks
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -100,16 +114,19 @@ jobs:
         run: bundle exec fastlane bundle
 
       - name: Upload app APK
+        if: steps.signing.outputs.available == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: app-googleplay-release.apk
           path: app/build/outputs/bundle/googleplayRelease/app-googleplay-release.apk
       - name: Upload wear APK
+        if: steps.signing.outputs.available == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: wear-release.apk
           path: wear/build/outputs/bundle/release/wear-release.apk
       - name: Upload release bundles
+        if: steps.signing.outputs.available == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: release
@@ -126,17 +143,9 @@ jobs:
 
       - uses: ./.github/actions/setup-gradle
 
-      - name: Decode generic keystore
-        env:
-          KEY_STORE: ${{ secrets.GENERIC_KEY_STORE }}
-        run: echo "$KEY_STORE" | base64 -d > "$RUNNER_TEMP/generic.jks"
-
       - name: Build generic APK
         env:
-          ORG_GRADLE_PROJECT_tasksStoreFile: ${{ runner.temp }}/generic.jks
-          ORG_GRADLE_PROJECT_tasksKeyAlias: ${{ secrets.GENERIC_KEY_ALIAS }}
-          ORG_GRADLE_PROJECT_tasksStorePassword: ${{ secrets.GENERIC_KEY_STORE_PASSWORD }}
-          ORG_GRADLE_PROJECT_tasksKeyPassword: ${{ secrets.GENERIC_KEY_PASSWORD }}
+          ORG_GRADLE_PROJECT_tasksUseDebugSigning: "true"
           ORG_GRADLE_PROJECT_tasks_mapbox_key: ${{ secrets.MAPBOX_KEY }}
         run: ./gradlew :app:assembleGenericRelease
 

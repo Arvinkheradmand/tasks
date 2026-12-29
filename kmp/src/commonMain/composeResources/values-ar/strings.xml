@@ -532,4 +532,8 @@
     <string name="expand_subtasks">وسع المهام الفرعية</string>
     <string name="collapse_subtasks">طي المهام الفرعية</string>
     <string name="lists">القوائم</string>
+    <string name="calendar_system">نظام التقويم</string>
+    <string name="calendar_gregorian">الميلادي</string>
+    <string name="calendar_persian">الهجري الشمسي الفارسي</string>
+    <string name="calendar_hijri">الهجري الحسابي</string>
 </resources>
