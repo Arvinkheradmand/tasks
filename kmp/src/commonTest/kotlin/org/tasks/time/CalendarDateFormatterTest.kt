@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class CalendarDateFormatterTest {
     @Test
     fun numericFallbackPlacesYearLastForYearElision() {
-        val timestamp = DateTime(2026, 12, 28, timeZone = DateTime.UTC).millis
+        val timestamp = DateTime(2026, 12, 28).millis
 
         assertEquals(
             "07/10/1405",
@@ -23,7 +23,7 @@ class CalendarDateFormatterTest {
 
     @Test
     fun localizedMonthNameFormattingKeepsCalendarYearLast() {
-        val timestamp = DateTime(2026, 12, 28, timeZone = DateTime.UTC).millis
+        val timestamp = DateTime(2026, 12, 28).millis
 
         assertEquals(
             "۰۷ دی ۱۴۰۵",
