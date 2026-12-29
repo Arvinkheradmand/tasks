@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/persian-localization-calendars
   workflow_dispatch:
 
 permissions:
