@@ -32,7 +32,7 @@ class DateFormatter internal constructor(
     private val platform: PlatformDateFormatter,
     private val is24HourFormat: Boolean,
 ) {
-    private var yearRegex: Pair<Int, Regex>? = null
+    private var yearRegex: Pair<String, Regex>? = null
 
     fun relativeDateTime(
         date: Long,
@@ -148,13 +148,14 @@ class DateFormatter internal constructor(
     }
 
     private fun stripYear(date: String, year: Int): String {
+        val language = currentLocaleTag().substringBefore('-').substringBefore('_').lowercase()
+        val key = "$language:$year"
         val cached = yearRegex
-        val regex = if (cached != null && cached.first == year) {
+        val regex = if (cached != null && cached.first == key) {
             cached.second
         } else {
-            "(?: de |, |/| |\\u00a0)?$year(?:年|년 |[\\s\\u00a0]г\\.)?"
-                .toRegex()
-                .also { yearRegex = year to it }
+            CalendarDateFormatter.yearRegex(year, language)
+                .also { yearRegex = key to it }
         }
         return date.replace(regex, "")
     }
